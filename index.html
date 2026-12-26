@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MinnaQuest JLPT N5 — Belajar Bahasa Jepang (Minna no Nihongo I)</title>
+  <style>
+    :root{--bg:#0c100e;--surface:#151b17;--surface-2:#1d2520;--border:#29342d;--text:#eef4ef;--muted:#9bada1;--green:#16a34a;--green-bright:#34d36f;--green-soft:rgba(52,211,111,.13);--red:#f26666;--amber:#f5a623;--r:16px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);display:flex;justify-content:center;line-height:1.5;-webkit-tap-highlight-color:transparent}
+    button{font-family:inherit;color:inherit}
+    button:focus-visible{outline:2px solid var(--green-bright);outline-offset:2px}
+    .app-shell{width:100%;max-width:520px;min-height:100vh;display:flex;flex-direction:column}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(12,16,14,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+    .badge-n5{background:var(--green-soft);color:var(--green-bright);padding:2px 8px;border-radius:99px;font-size:11px;white-space:nowrap}
+    .stats-row{display:flex;align-items:center;gap:6px}
+    .pill{background:var(--surface);border:1px solid var(--border);padding:4px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700}
+    .pill.xp{color:var(--amber)}
+    .main-content{flex:1;padding:16px 16px 32px;display:flex;flex-direction:column;gap:14px}
+    .btn{border:1px solid transparent;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:700;cursor:pointer;width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn:active,.mc-btn:active{transform:scale(.985)}
+    .btn-primary{background:var(--green);color:#fff}
+    .btn-secondary{background:var(--surface-2);border-color:var(--border)}
+    .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border);padding:6px 11px;font-size:12px;border-radius:10px;cursor:pointer;white-space:nowrap}
+    .chapter-banner{background:linear-gradient(135deg,#16291d,var(--surface));border:1px solid #2b4936;border-radius:var(--r);padding:16px;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer}
+    .chapter-kicker{font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--green-bright);font-weight:800}
+    .chapter-title{font-size:19px;font-weight:800;margin-top:2px}
+    .chapter-sub{font-size:13px;color:var(--muted);line-height:1.9}
+    .chapter-chip{background:var(--green);color:#fff;font-weight:700;font-size:12px;padding:8px 12px;border-radius:10px;white-space:nowrap}
+    .chapter-strip{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+    .ch-pill-btn,.zone-btn{background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0}
+    .ch-pill-btn.active,.zone-btn.active{background:var(--green-soft);border-color:var(--green-bright);color:var(--green-bright)}
+    .selected-node-card,.path-container,.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+    .node-meta-tags{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted);line-height:1.9;align-self:flex-start}
+    .tag.new{background:var(--green-soft);color:var(--green-bright)}
+    .tag.read{background:rgba(245,166,35,.14);color:#fcd34d}
+    .path-container{align-items:center;gap:12px}
+    .path-header{width:100%;display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+    .zone-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:100%}
+    .zone-btn{padding:7px 2px}
+    .node-row{display:grid;grid-template-columns:1fr 58px 1fr;align-items:center;gap:14px;width:100%}
+    .node-btn{width:58px;height:58px;border-radius:50%;border:3px solid var(--border);background:var(--surface-2);font-weight:800;font-size:16px;cursor:pointer}
+    .node-btn.done{background:rgba(22,163,74,.22);border-color:var(--green-bright);color:#bbf7d0}
+    .node-btn.test-node{border-style:dashed;border-color:var(--amber)}
+    .node-btn.current{background:var(--green);border-color:#86efac;box-shadow:0 0 0 5px rgba(52,211,111,.2)}
+    .node-btn.selected{outline:2px solid #fff;outline-offset:3px}
+    .node-label-side{font-size:12px;color:var(--muted);font-weight:600}
+    .avatar-box{display:inline-block;border:1px solid var(--green-bright);border-radius:12px;padding:5px 10px;font-size:11px;color:var(--green-bright)}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:50;display:none;align-items:flex-end;justify-content:center}
+    .modal-backdrop.open{display:flex}
+    .modal-sheet{width:100%;max-width:520px;max-height:84vh;overflow-y:auto;background:var(--surface);border-radius:22px 22px 0 0;border:1px solid var(--border);padding:18px 16px 24px;display:flex;flex-direction:column;gap:10px}
+    .chapter-item{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left;width:100%;flex-shrink:0}
+    .chapter-num{width:34px;height:34px;border-radius:10px;background:var(--green-soft);color:var(--green-bright);font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .stage-top{display:flex;align-items:center;gap:10px}
+    .progress-track{flex:1;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+    .progress-fill{height:100%;background:var(--green-bright)}
+    .row-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .jp-hero{font-size:30px;font-weight:800;text-align:center;line-height:1.9}
+    .jp-question{font-size:21px;font-weight:700;text-align:center;line-height:2.1}
+    .kana-sub{text-align:center;font-size:16px;color:var(--green-bright);font-weight:600}
+    .meaning-box{text-align:center;font-size:20px;font-weight:700;padding-top:10px;border-top:1px solid var(--border)}
+    .example-box{background:var(--surface-2);border-radius:12px;padding:12px;font-size:14px;line-height:1.9}
+    .mc-grid{display:grid;gap:10px}
+    .mc-btn{display:flex;align-items:center;gap:12px;background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:12px 14px;font-size:16px;font-weight:600;text-align:left;line-height:1.8;cursor:pointer}
+    .mc-key{width:26px;height:26px;border-radius:8px;background:var(--surface-2);color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .mc-btn.correct{background:var(--green-soft);border-color:var(--green-bright)}
+    .mc-btn.wrong{background:rgba(242,102,102,.14);border-color:var(--red)}
+    .mc-btn:disabled{cursor:default}
+    .opt-id{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+    .feedback-banner{border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--green-bright);background:var(--green-soft)}
+    .feedback-banner.bad{border-color:var(--red);background:rgba(242,102,102,.12)}
+    .reading-passage{font-size:18px;line-height:2.3}
+    .sentence{padding:6px 8px;border-radius:10px}
+    .sentence.hit{background:var(--green-soft)}
+    .sentence-id{font-size:13px;line-height:1.5;color:var(--muted)}
+    ruby rt{font-size:.55em;color:var(--green-bright);font-weight:600;user-select:none}
+    .score-ring{width:120px;height:120px;border-radius:50%;border:8px solid var(--green-bright);background:var(--green-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto}
+    .muted{color:var(--muted);font-size:13px}
+    .row-actions{display:flex;gap:8px}
+    .topbar .brand{font-size:16px}
+    .icon-btn{width:32px;height:32px;border-radius:10px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:14px}
+    .dots{flex:1;display:flex;gap:3px;min-width:0}
+    .dot{flex:1;height:18px;border-radius:99px;background:var(--surface-2);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;color:#fff}
+    .dot.ok{background:var(--green)}.dot.no{background:#c83a32}.dot.now{box-shadow:inset 0 0 0 2px var(--green-bright)}
+    .xp-now{color:var(--amber);font-weight:800;font-size:14px;white-space:nowrap}
+    .q-card{align-items:center;text-align:center;justify-content:center;min-height:200px;border-width:2px;border-radius:22px}
+    .q-card .tag{align-self:center}
+    .has-sheet{padding-bottom:70vh}
+    .sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;max-height:68vh;z-index:30;background:#1c231f;border-top:4px solid var(--green);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.55);display:flex;flex-direction:column}
+    .sheet.bad{border-top-color:#c83a32}
+    .sheet.pop{animation:up .22s ease-out}
+    @keyframes up{from{translate:0 100%}to{translate:0 0}}
+    .sheet-body{overflow-y:auto;padding:16px 20px 4px}
+    .sheet-head{display:flex;align-items:center;gap:12px}
+    .sheet-icon{width:44px;height:44px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff}
+    .bad .sheet-icon{background:#c83a32}
+    .sheet-title{flex:1;font-size:21px;font-weight:800;color:var(--green-bright)}
+    .bad .sheet-title{color:var(--red)}
+    .xp-chip{background:rgba(245,166,35,.15);color:var(--amber);border-radius:99px;padding:5px 12px;font-weight:800;font-size:13px}
+    .sheet-row{display:grid;grid-template-columns:68px 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--border);align-items:start}
+    .sheet-row>label{color:var(--muted);font-size:12px;font-weight:700;padding-top:6px}
+    .sheet-word{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;font-size:21px;font-weight:700;line-height:2}
+    .say{width:44px;height:44px;border-radius:50%;border:0;background:var(--green-soft);font-size:19px;cursor:pointer;flex-shrink:0}
+    .sheet-ans{font-size:19px;font-weight:800;line-height:1.9}
+    .sheet-ex{font-size:16px;line-height:2.1}
+    .sheet-ex p{font-size:13px;line-height:1.5;color:var(--muted)}
+    .sheet-foot{padding:10px 20px calc(16px + env(safe-area-inset-bottom))}
+    .sheet-foot .btn{box-shadow:0 4px 0 var(--green-bright)}
+    .bad .sheet-foot .btn{background:#c83a32;box-shadow:0 4px 0 var(--red)}
+    @media (prefers-reduced-motion:reduce){.sheet.pop{animation:none}}
+    @media (max-width:440px){.badge-n5{display:none}.topbar{padding:10px 12px}}
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span>MinnaQuest</span>
+        <span class="badge-n5">JLPT N5</span>
+      </div>
+      <div class="stats-row">
+        <span class="pill xp">⚡ <span id="xpVal">0</span> XP</span>
+        <span class="pill" title="Pos selesai">🔥 <span id="streakVal">0</span></span>
+        <button class="icon-btn" id="soundBtn" aria-label="Efek suara">🔔</button>
+        <button class="btn-ghost" id="resetBtn" title="Reset progres ke 0">Reset</button>
+      </div>
+    </header>
+
+    <main class="main-content" id="appRoot">
+      <div class="card">Memuat MinnaQuest JLPT N5...</div>
+    </main>
+  </div>
+
+  <!-- Modal Pilih Bab 1–25 -->
+  <div class="modal-backdrop" id="chapterModal">
+    <div class="modal-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h3>Pilih Bab (Bab 1–25 • 25 Pos/Bab)</h3>
+        <button class="btn-ghost" id="closeModalBtn">Tutup</button>
+      </div>
+      <p class="muted">25 Bab × 25 Pos/Tes dengan kosakata N5 (動詞, 名詞, い形容詞, な形容詞), 14 soal pilihan ganda/sesi, latihan partikel intensif, &amp; Daily Reading.</p>
+      <div id="chapterListContainer" style="display:flex; flex-direction:column; gap:8px; margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "minnaquest_n5_v4_825vocab";
+      const NODES_PER_CHAPTER = 25;
+
+      // Efek suara Web Audio API yang halus & aman
+      const SoundFX = {
+        ctx: null,
+        on: true,
+        getCtx() {
+          try {
+            const A = window.AudioContext || window.webkitAudioContext;
+            if (!this.ctx && A) this.ctx = new A();
+            if (this.ctx && this.ctx.state !== "running") this.ctx.resume().catch(function () {});
+            return this.ctx;
+          } catch (e) { return null; }
+        },
+        play(notes, type, vol) {
+          const ctx = this.on && this.getCtx();
+          if (!ctx) return;
+          notes.forEach(function (n) {
+            const t = ctx.currentTime + n[1];
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(n[0], t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + n[2] + 0.02);
+          });
+        },
+        correct() { this.play([[659.25, 0, 0.14], [987.77, 0.1, 0.32]], "triangle", 0.35); },
+        wrong() { this.play([[220, 0, 0.18], [164.8, 0.15, 0.35]], "square", 0.18); },
+        complete() { this.play([[523.25, 0, 0.15], [659.25, 0.1, 0.15], [783.99, 0.2, 0.15], [1046.5, 0.3, 0.45]], "triangle", 0.3); }
+      };
+      document.addEventListener("pointerdown", function () { if (SoundFX.on) SoundFX.getCtx(); });
+
+      // Kamus furigana hiragana untuk kanji (tanpa romaji)
+      const RUBY_DICT = {
+        "私": "<ruby>私<rt>わたし</rt></ruby>",
+        "先生": "<ruby>先生<rt>せんせい</rt></ruby>",
+        "学生": "<ruby>学生<rt>がくせい</rt></ruby>",
+        "会社員": "<ruby>会社員<rt>かいしゃいん</rt></ruby>",
+        "日本人": "<ruby>日本人<rt>にほんじん</rt></ruby>",
+        "日本語": "<ruby>日本語<rt>にほんご</rt></ruby>",
+        "英語": "<ruby>英語<rt>えいご</rt></ruby>",
+        "東京": "<ruby>東京<rt>とうきょう</rt></ruby>",
+        "京都": "<ruby>京都<rt>きょうと</rt></ruby>",
+        "大阪": "<ruby>大阪<rt>おおさか</rt></ruby>",
+        "富士山": "<ruby>富士山<rt>ふじさん</rt></ruby>",
+        "本": "<ruby>本<rt>ほん</rt></ruby>",
+        "辞書": "<ruby>辞書<rt>じしょ</rt></ruby>",
+        "雑誌": "<ruby>雑誌<rt>ざっし</rt></ruby>",
+        "新聞": "<ruby>新聞<rt>しんぶん</rt></ruby>",
+        "鞄": "<ruby>鞄<rt>かばん</rt></ruby>",
+        "時計": "<ruby>時計<rt>とけい</rt></ruby>",
+        "鍵": "<ruby>鍵<rt>かぎ</rt></ruby>",
+        "傘": "<ruby>傘<rt>かさ</rt></ruby>",
+        "教室": "<ruby>教室<rt>きょうしつ</rt></ruby>",
+        "食堂": "<ruby>食堂<rt>しょくどう</rt></ruby>",
+        "事務所": "<ruby>事務所<rt>じむしょ</rt></ruby>",
+        "会議室": "<ruby>会議室<rt>かいぎしつ</rt></ruby>",
+        "受付": "<ruby>受付<rt>うけつけ</rt></ruby>",
+        "部屋": "<ruby>部屋<rt>へや</rt></ruby>",
+        "家": "<ruby>家<rt>いえ</rt></ruby>",
+        "会社": "<ruby>会社<rt>かいしゃ</rt></ruby>",
+        "学校": "<ruby>学校<rt>がっこう</rt></ruby>",
+        "大学": "<ruby>大学<rt>だいがく</rt></ruby>",
+        "駅": "<ruby>駅<rt>えき</rt></ruby>",
+        "今": "<ruby>今<rt>いま</rt></ruby>",
+        "毎日": "<ruby>毎日<rt>まいにち</rt></ruby>",
+        "毎朝": "<ruby>毎朝<rt>まいあさ</rt></ruby>",
+        "毎晩": "<ruby>毎晩<rt>まいばん</rt></ruby>",
+        "昨日": "<ruby>昨日<rt>きのう</rt></ruby>",
+        "今日": "<ruby>今日<rt>きょう</rt></ruby>",
+        "明日": "<ruby>明日<rt>あした</rt></ruby>",
+        "朝": "<ruby>朝<rt>あさ</rt></ruby>",
+        "昼": "<ruby>昼<rt>ひる</rt></ruby>",
+        "夜": "<ruby>夜<rt>よる</rt></ruby>",
+        "時": "<ruby>時<rt>じ</rt></ruby>",
+        "時間": "<ruby>時間<rt>じかん</rt></ruby>",
+        "週": "<ruby>週<rt>しゅう</rt></ruby>",
+        "月": "<ruby>月<rt>つき</rt></ruby>",
+        "年": "<ruby>年<rt>とし</rt></ruby>",
+        "日曜日": "<ruby>日曜日<rt>にちようび</rt></ruby>",
+        "土曜日": "<ruby>土曜日<rt>どようび</rt></ruby>",
+        "来週": "<ruby>来週<rt>らいしゅう</rt></ruby>",
+        "来月": "<ruby>来月<rt>らいげつ</rt></ruby>",
+        "行きます": "<ruby>行<rt>い</rt></ruby>きます",
+        "行きました": "<ruby>行<rt>い</rt></ruby>きました",
+        "行く": "<ruby>行<rt>い</rt></ruby>く",
+        "行った": "<ruby>行<rt>い</rt></ruby>った",
+        "来ます": "<ruby>来<rt>き</rt></ruby>ます",
+        "帰ります": "<ruby>帰<rt>かえ</rt></ruby>ります",
+        "電車": "<ruby>電車<rt>でんしゃ</rt></ruby>",
+        "自転車": "<ruby>自転車<rt>じてんしゃ</rt></ruby>",
+        "飛行機": "<ruby>飛行機<rt>ひこうき</rt></ruby>",
+        "車": "<ruby>車<rt>くるま</rt></ruby>",
+        "歩いて": "<ruby>歩<rt>ある</rt></ruby>いて",
+        "食べます": "<ruby>食<rt>た</rt></ruby>べます",
+        "食べる": "<ruby>食<rt>た</rt></ruby>べる",
+        "飲みます": "<ruby>飲<rt>の</rt></ruby>みます",
+        "見ます": "<ruby>見<rt>み</rt></ruby>ます",
+        "見る": "<ruby>見<rt>み</rt></ruby>る",
+        "聞きます": "<ruby>聞<rt>き</rt></ruby>きます",
+        "読みます": "<ruby>読<rt>よ</rt></ruby>みます",
+        "読む": "<ruby>読<rt>よ</rt></ruby>む",
+        "書きます": "<ruby>書<rt>か</rt></ruby>きます",
+        "書く": "<ruby>書<rt>か</rt></ruby>く",
+        "買います": "<ruby>買<rt>か</rt></ruby>います",
+        "買った": "<ruby>買<rt>か</rt></ruby>った",
+        "会います": "<ruby>会<rt>あ</rt></ruby>います",
+        "映画": "<ruby>映画<rt>えいが</rt></ruby>",
+        "音楽": "<ruby>音楽<rt>おんがく</rt></ruby>",
+        "手紙": "<ruby>手紙<rt>てがみ</rt></ruby>",
+        "写真": "<ruby>写真<rt>しゃしん</rt></ruby>",
+        "買い物": "<ruby>買<rt>か</rt></ruby>い<ruby>物<rt>もの</rt></ruby>",
+        "切ります": "<ruby>切<rt>き</rt></ruby>ります",
+        "送ります": "<ruby>送<rt>おく</rt></ruby>ります",
+        "貸します": "<ruby>貸<rt>か</rt></ruby>します",
+        "借ります": "<ruby>借<rt>か</rt></ruby>ります",
+        "教えます": "<ruby>教<rt>おし</rt></ruby>えます",
+        "習います": "<ruby>習<rt>なら</rt></ruby>います",
+        "切手": "<ruby>切手<rt>きって</rt></ruby>",
+        "紙": "<ruby>紙<rt>かみ</rt></ruby>",
+        "花": "<ruby>花<rt>はな</rt></ruby>",
+        "友達": "<ruby>友達<rt>ともだち</rt></ruby>",
+        "家族": "<ruby>家族<rt>かぞく</rt></ruby>",
+        "誕生日": "<ruby>誕生日<rt>たんじょうび</rt></ruby>",
+        "町": "<ruby>町<rt>まち</rt></ruby>",
+        "大きい": "<ruby>大<rt>おお</rt></ruby>きい",
+        "小さい": "<ruby>小<rt>ちい</rt></ruby>さい",
+        "新しい": "<ruby>新<rt>あたら</rt></ruby>しい",
+        "古い": "<ruby>古<rt>ふる</rt></ruby>い",
+        "高い": "<ruby>高<rt>たか</rt></ruby>い",
+        "安い": "<ruby>安<rt>やす</rt></ruby>い",
+        "暑い": "<ruby>暑<rt>あつ</rt></ruby>い",
+        "寒い": "<ruby>寒<rt>さむ</rt></ruby>い",
+        "難しい": "<ruby>難<rt>むずか</rt></ruby>しい",
+        "易しい": "<ruby>易<rt>やさ</rt></ruby>しい",
+        "忙しい": "<ruby>忙<rt>いそが</rt></ruby>しい",
+        "楽しい": "<ruby>楽<rt>たの</rt></ruby>しい",
+        "面白い": "<ruby>面白<rt>おもしろ</rt></ruby>い",
+        "静か": "<ruby>静<rt>しず</rt></ruby>か",
+        "好き": "<ruby>好<rt>す</rt></ruby>き",
+        "嫌い": "<ruby>嫌<rt>きら</rt></ruby>",
+        "上手": "<ruby>上手<rt>じょうず</rt></ruby>",
+        "下手": "<ruby>下手<rt>へた</rt></ruby>",
+        "元気": "<ruby>元気<rt>げんき</rt></ruby>",
+        "暇": "<ruby>暇<rt>ひま</rt></ruby>",
+        "料理": "<ruby>料理<rt>りょうり</rt></ruby>",
+        "食べ物": "<ruby>食<rt>た</rt></ruby>べ<ruby>物<rt>もの</rt></ruby>",
+        "飲み物": "<ruby>飲<rt>の</rt></ruby>み<ruby>物<rt>もの</rt></ruby>",
+        "水": "<ruby>水<rt>みず</rt></ruby>",
+        "お茶": "お<ruby>茶<rt>ちゃ</rt></ruby>",
+        "国": "<ruby>国<rt>くに</rt></ruby>",
+        "人": "<ruby>人<rt>ひと</rt></ruby>",
+        "子供": "<ruby>子供<rt>こども</rt></ruby>",
+        "上": "<ruby>上<rt>うえ</rt></ruby>",
+        "下": "<ruby>下<rt>した</rt></ruby>",
+        "前": "<ruby>前<rt>まえ</rt></ruby>",
+        "後ろ": "<ruby>後<rt>うし</rt></ruby>ろ",
+        "右": "<ruby>右<rt>みぎ</rt></ruby>",
+        "左": "<ruby>左<rt>ひだり</rt></ruby>",
+        "中": "<ruby>中<rt>なか</rt></ruby>",
+        "外": "<ruby>外<rt>そと</rt></ruby>",
+        "隣": "<ruby>隣<rt>となり</rt></ruby>",
+        "近く": "<ruby>近<rt>ちか</rt></ruby>く",
+        "銀行": "<ruby>銀行<rt>ぎんこう</rt></ruby>",
+        "郵便局": "<ruby>郵便局<rt>ゆうびんきょく</rt></ruby>",
+        "公園": "<ruby>公園<rt>こうえん</rt></ruby>",
+        "病院": "<ruby>病院<rt>びょういん</rt></ruby>",
+        "机": "<ruby>机<rt>つくえ</rt></ruby>",
+        "椅子": "<ruby>椅子<rt>いす</rt></ruby>",
+        "猫": "<ruby>猫<rt>ねこ</rt></ruby>",
+        "犬": "<ruby>犬<rt>いぬ</rt></ruby>",
+        "箱": "<ruby>箱<rt>はこ</rt></ruby>",
+        "財布": "<ruby>財布<rt>さいふ</rt></ruby>",
+        "夏": "<ruby>夏<rt>なつ</rt></ruby>",
+        "冬": "<ruby>冬<rt>ふゆ</rt></ruby>",
+        "一番": "<ruby>一番<rt>いちばん</rt></ruby>",
+        "遊びます": "<ruby>遊<rt>あそ</rt></ruby>びます",
+        "泳ぎます": "<ruby>泳<rt>およ</rt></ruby>ぎます",
+        "海": "<ruby>海<rt>うみ</rt></ruby>",
+        "山": "<ruby>山<rt>やま</rt></ruby>",
+        "休み": "<ruby>休<rt>やす</rt></ruby>み",
+        "付けます": "<ruby>付<rt>つ</rt></ruby>けます",
+        "消します": "<ruby>消<rt>け</rt></ruby>します",
+        "待ちます": "<ruby>待<rt>ま</rt></ruby>ちます",
+        "止めます": "<ruby>止<rt>と</rt></ruby>めます",
+        "電気": "<ruby>電気<rt>でんき</rt></ruby>",
+        "窓": "<ruby>窓<rt>まど</rt></ruby>",
+        "雨": "<ruby>雨<rt>あめ</rt></ruby>",
+        "作ります": "<ruby>作<rt>つく</rt></ruby>ります",
+        "乗ります": "<ruby>乗<rt>の</rt></ruby>ります",
+        "降ります": "<ruby>降<rt>お</rt></ruby>ります",
+        "浴びます": "<ruby>浴<rt>あ</rt></ruby>びます",
+        "顔": "<ruby>顔<rt>かお</rt></ruby>",
+        "洗います": "<ruby>洗<rt>あら</rt></ruby>います",
+        "仕事": "<ruby>仕事<rt>しごと</rt></ruby>",
+        "払います": "<ruby>払<rt>はら</rt></ruby>います",
+        "薬": "<ruby>薬<rt>くすり</rt></ruby>",
+        "宿題": "<ruby>宿題<rt>しゅくだい</rt></ruby>",
+        "運転します": "<ruby>運転<rt>うんてん</rt></ruby>します",
+        "漢字": "<ruby>漢字<rt>かんじ</rt></ruby>",
+        "趣味": "<ruby>趣味<rt>しゅみ</rt></ruby>",
+        "絵": "<ruby>絵<rt>え</rt></ruby>",
+        "登ります": "<ruby>登<rt>のぼ</rt></ruby>ります",
+        "泊まります": "<ruby>泊<rt>と</rt></ruby>まります",
+        "散歩します": "<ruby>散歩<rt>さんぽ</rt></ruby>します",
+        "洗濯": "<ruby>洗濯<rt>せんたく</rt></ruby>",
+        "掃除": "<ruby>掃除<rt>そうじ</rt></ruby>",
+        "馬": "<ruby>馬<rt>うま</rt></ruby>",
+        "普通形": "<ruby>普通形<rt>ふつうけい</rt></ruby>",
+        "思います": "<ruby>思<rt>おも</rt></ruby>います",
+        "言います": "<ruby>言<rt>い</rt></ruby>います",
+        "天気": "<ruby>天気<rt>てんき</rt></ruby>",
+        "物": "<ruby>物<rt>もの</rt></ruby>",
+        "大切": "<ruby>大切<rt>たいせつ</rt></ruby>",
+        "渡ります": "<ruby>渡<rt>わた</rt></ruby>ります",
+        "回ります": "<ruby>回<rt>まわ</rt></ruby>ります",
+        "引きます": "<ruby>引<rt>ひ</rt></ruby>きます",
+        "押します": "<ruby>押<rt>お</rt></ruby>します",
+        "道": "<ruby>道<rt>みち</rt></ruby>",
+        "信号": "<ruby>信号<rt>しんごう</rt></ruby>",
+        "音": "<ruby>音<rt>おと</rt></ruby>",
+        "便利": "<ruby>便利<rt>べんり</rt></ruby>",
+        "手伝って": "<ruby>手伝<rt>てつだ</rt></ruby>って",
+        "妹": "<ruby>妹<rt>いもうと</rt></ruby>",
+        "荷物": "<ruby>荷物<rt>にもつ</rt></ruby>",
+        "田舎": "<ruby>田舎<rt>いなか</rt></ruby>",
+        "長い": "<ruby>長<rt>なが</rt></ruby>い",
+        "何": "<ruby>何<rt>なに</rt></ruby>",
+        "誰": "<ruby>誰<rt>だれ</rt></ruby>",
+        "広い": "<ruby>広<rt>ひろ</rt></ruby>い",
+        "狭い": "<ruby>狭<rt>せま</rt></ruby>い",
+        "早い": "<ruby>早<rt>はや</rt></ruby>い",
+        "遅い": "<ruby>遅<rt>おそ</rt></ruby>い",
+        "有名": "<ruby>有名<rt>ゆうめい</rt></ruby>",
+        "親切": "<ruby>親切<rt>しんせつ</rt></ruby>",
+        "開けます": "<ruby>開<rt>あ</rt></ruby>けます",
+        "閉めます": "<ruby>閉<rt>し</rt></ruby>めます",
+        "始めます": "<ruby>始<rt>はじ</rt></ruby>めます",
+        "終わります": "<ruby>終<rt>お</rt></ruby>わります",
+        "出ます": "<ruby>出<rt>で</rt></ruby>ます",
+        "入ります": "<ruby>入<rt>はい</rt></ruby>ります",
+        "住みます": "<ruby>住<rt>す</rt></ruby>みます",
+        "走ります": "<ruby>走<rt>はし</rt></ruby>ります",
+        "歩きます": "<ruby>歩<rt>ある</rt></ruby>きます",
+        "座ります": "<ruby>座<rt>すわ</rt></ruby>ります",
+        "立ちます": "<ruby>立<rt>た</rt></ruby>ちます",
+        "持ちます": "<ruby>持<rt>も</rt></ruby>ちます",
+        "直します": "<ruby>直<rt>なお</rt></ruby>します",
+        "調べます": "<ruby>調<rt>しら</rt></ruby>べます",
+        "考えます": "<ruby>考<rt>かんが</rt></ruby>えます",
+        "決めます": "<ruby>決<rt>き</rt></ruby>めます",
+        "練習します": "<ruby>練習<rt>れんしゅう</rt></ruby>します",
+        "歌います": "<ruby>歌<rt>うた</rt></ruby>います",
+        "踊ります": "<ruby>踊<rt>おど</rt></ruby>ります",
+        "置きます": "<ruby>置<rt>お</rt></ruby>きます",
+        "運びます": "<ruby>運<rt>はこ</rt></ruby>びます",
+        "選びます": "<ruby>選<rt>えら</rt></ruby>びます",
+        "手伝います": "<ruby>手伝<rt>てつだ</rt></ruby>います",
+        "忘れます": "<ruby>忘<rt>わす</rt></ruby>れます",
+        "覚えます": "<ruby>覚<rt>おぼ</rt></ruby>えます",
+        "答えます": "<ruby>答<rt>こた</rt></ruby>えます",
+        "調べます": "<ruby>調<rt>しら</rt></ruby>べます",
+        "晴れ": "<ruby>晴<rt>は</rt></ruby>れ",
+        "雪": "<ruby>雪<rt>ゆき</rt></ruby>",
+        "風": "<ruby>風<rt>かぜ</rt></ruby>",
+        "空": "<ruby>空<rt>そら</rt></ruby>",
+        "花見": "<ruby>花見<rt>はなみ</rt></ruby>",
+        "祭り": "<ruby>祭<rt>まつ</rt></ruby>り",
+        "魚": "<ruby>魚<rt>さかな</rt></ruby>",
+        "肉": "<ruby>肉<rt>にく</rt></ruby>",
+        "野菜": "<ruby>野菜<rt>やさい</rt></ruby>",
+        "果物": "<ruby>果物<rt>くだもの</rt></ruby>",
+        "卵": "<ruby>卵<rt>たまご</rt></ruby>",
+        "牛乳": "<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>",
+        "砂糖": "<ruby>砂糖<rt>さとう</rt></ruby>",
+        "塩": "<ruby>塩<rt>しお</rt></ruby>",
+        "箸": "<ruby>箸<rt>はし</rt></ruby>",
+        "皿": "<ruby>皿<rt>さら</rt></ruby>",
+        "靴": "<ruby>靴<rt>くつ</rt></ruby>",
+        "帽子": "<ruby>帽子<rt>ぼうし</rt></ruby>",
+        "眼鏡": "<ruby>眼鏡<rt>めがね</rt></ruby>",
+        "兄": "<ruby>兄<rt>あに</rt></ruby>",
+        "姉": "<ruby>姉<rt>あね</rt></ruby>",
+        "弟": "<ruby>弟<rt>おとうと</rt></ruby>",
+        "母": "<ruby>母<rt>はは</rt></ruby>",
+        "父": "<ruby>父<rt>ちち</rt></ruby>",
+        "医者": "<ruby>医者<rt>いしゃ</rt></ruby>",
+        "銀行員": "<ruby>銀行員<rt>ぎんこういん</rt></ruby>",
+        "研究者": "<ruby>研究者<rt>けんきゅうしゃ</rt></ruby>",
+        "色": "<ruby>色<rt>いろ</rt></ruby>",
+        "赤い": "<ruby>赤<rt>あか</rt></ruby>い",
+        "青い": "<ruby>青<rt>あお</rt></ruby>い",
+        "白い": "<ruby>白<rt>しろ</rt></ruby>い",
+        "黒い": "<ruby>黒<rt>くろ</rt></ruby>い",
+        "黄色い": "<ruby>黄色<rt>きいろ</rt></ruby>い",
+        "明るい": "<ruby>明<rt>あか</rt></ruby>るい",
+        "暗い": "<ruby>暗<rt>くら</rt></ruby>い",
+        "暖かい": "<ruby>暖<rt>あたた</rt></ruby>かい",
+        "涼しい": "<ruby>涼<rt>すず</rt></ruby>しい",
+        "重い": "<ruby>重<rt>おも</rt></ruby>い",
+        "軽い": "<ruby>軽<rt>かる</rt></ruby>い",
+        "短い": "<ruby>短<rt>みじか</rt></ruby>い",
+        "遠い": "<ruby>遠<rt>とお</rt></ruby>い",
+        "近い": "<ruby>近<rt>ちか</rt></ruby>い",
+        "甘い": "<ruby>甘<rt>あま</rt></ruby>い",
+        "辛い": "<ruby>辛<rt>から</rt></ruby>い",
+        "痛い": "<ruby>痛<rt>いた</rt></ruby>い",
+        "危ない": "<ruby>危<rt>あぶ</rt></ruby>ない",
+        "汚い": "<ruby>汚<rt>きたな</rt></ruby>い",
+        "強い": "<ruby>強<rt>つよ</rt></ruby>い",
+        "若い": "<ruby>若<rt>わか</rt></ruby>い",
+        "欲しい": "<ruby>欲<rt>ほ</rt></ruby>しい",
+        "賑やか": "<ruby>賑<rt>にぎ</rt></ruby>やか",
+        "大丈夫": "<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>",
+        "大変": "<ruby>大変<rt>たいへん</rt></ruby>",
+        "残念": "<ruby>残念<rt>ざんねん</rt></ruby>",
+        "心配": "<ruby>心配<rt>しんぱい</rt></ruby>",
+        "必要": "<ruby>必要<rt>ひつよう</rt></ruby>",
+        "特別": "<ruby>特別<rt>とくべつ</rt></ruby>",
+        "十分": "<ruby>十分<rt>じゅうぶん</rt></ruby>"
+      };
+
+      const RUBY_KEYS = Object.keys(RUBY_DICT).sort((a, b) => b.length - a.length);
+      const RUBY_REGEX = new RegExp(
+        RUBY_KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"),
+        "g"
+      );
+
+      const rubyCache = Object.create(null);
+      function toRuby(text) {
+        if (!text) return "";
+        if (rubyCache[text]) return rubyCache[text];
+        // Format 漢字{かな} dipakai untuk kalimat; selain itu pakai kamus
+        const str = String(text);
+        const out = str.indexOf("{") >= 0
+          ? str.replace(/([一-龯々0-9]+)\{([^}]+)\}/g, "<ruby>$1<rt>$2</rt></ruby>")
+          : str.replace(RUBY_REGEX, (m) => RUBY_DICT[m] || m);
+        rubyCache[text] = out;
+        return out;
+      }
+
+      function stripRuby(html) {
+        return String(html || "").replace(/<ruby>([^<]+)<rt>[^<]*<\/rt><\/ruby>/g, "$1");
+      }
+
+      function fmtJp(text, withFurigana) {
+        const html = toRuby(text);
+        return withFurigana === false ? stripRuby(html) : html;
+      }
+
+      // Bank kosakata inti JLPT N5 (825 entri: 動詞, 名詞, い形容詞, な形容詞) tanpa romaji
+      const VERB_BASES = [
+        ["起きます", "おきます", "Bangun tidur"],
+        ["寝ます", "ねます", "Tidur"],
+        ["働きます", "はたらきます", "Bekerja"],
+        ["休みます", "やすみます", "Istirahat / Libur"],
+        ["行きます", "いきます", "Pergi"],
+        ["来ます", "きます", "Datang"],
+        ["帰ります", "かえります", "Pulang"],
+        ["食べます", "たべます", "Makan"],
+        ["飲みます", "のみます", "Minum"],
+        ["見ます", "みます", "Melihat / Menonton"],
+        ["聞きます", "ききます", "Mendengar / Bertanya"],
+        ["読みます", "よみます", "Membaca"],
+        ["書きます", "かきます", "Menulis"],
+        ["買います", "かいます", "Membeli"],
+        ["会います", "あいます", "Bertemu"],
+        ["切ります", "きります", "Memotong"],
+        ["送ります", "おくります", "Mengirim"],
+        ["貸します", "かします", "Meminjamkan"],
+        ["借ります", "かります", "Meminjam"],
+        ["教えます", "おしえます", "Mengajar / Memberi tahu"],
+        ["習います", "ならいます", "Belajar (dari guru)"],
+        ["遊びます", "あそびます", "Bermain / Bersenang-senang"],
+        ["泳ぎます", "およぎます", "Berenang"],
+        ["付けます", "つけます", "Menyalakan / Memasang"],
+        ["消します", "けします", "Mematikan / Menghapus"],
+        ["待ちます", "まちます", "Menunggu"],
+        ["止めます", "とめます", "Menghentikan / Memarkir"],
+        ["作ります", "つくります", "Membuat"],
+        ["乗ります", "のります", "Naik (kendaraan)"],
+        ["降ります", "おります", "Turun (kendaraan)"],
+        ["浴びます", "あびます", "Mandi (shower)"],
+        ["洗います", "あらいます", "Mencuci"],
+        ["払います", "はらいます", "Membayar"],
+        ["登ります", "のぼります", "Mendaki / Menaiki"],
+        ["泊まります", "とまります", "Menginap"],
+        ["思います", "おもいます", "Berpikir / Mengira"],
+        ["言います", "いいます", "Berkata / Mengatakan"],
+        ["渡ります", "わたります", "Menyeberang"],
+        ["回ります", "まわります", "Berputar / Mengelilingi"],
+        ["引きます", "ひきます", "Menarik / Memainkan (alat musik)"],
+        ["押します", "おします", "Menekan / Mendorong"],
+        ["開けます", "あけます", "Membuka"],
+        ["閉めます", "しめます", "Menutup"],
+        ["始めます", "はじめます", "Memulai"],
+        ["終わります", "おわります", "Selesai / Berakhir"],
+        ["住みます", "すみます", "Tinggal / Menetap"],
+        ["走ります", "はしります", "Berlari"],
+        ["歩きます", "あるきます", "Berjalan kaki"],
+        ["座ります", "すわります", "Duduk"],
+        ["立ちます", "たちます", "Berdiri"],
+        ["持ちます", "もちます", "Membawa / Memegang"],
+        ["直します", "なおします", "Memperbaiki"],
+        ["歌います", "うたいます", "Bernyanyi"],
+        ["踊ります", "おどります", "Menari"],
+        ["置きます", "おきます", "Meletakkan"],
+        ["運びます", "はこびます", "Membawa / Mengangkut"],
+        ["選びます", "えらびます", "Memilih"],
+        ["手伝います", "てつだいます", "Membantu"],
+        ["忘れます", "わすれます", "Melupakan"],
+        ["覚えます", "おぼえます", "Mengingat / Menghafal"],
+        ["答えます", "こたえます", "Menjawab"],
+        ["調べます", "しらべます", "Memeriksa / Mencari tahu"]
+      ];
+
+      const NOUN_BASES = [
+        ["私", "わたし", "Saya"],
+        ["先生", "せんせい", "Guru / Dosen"],
+        ["学生", "がくせい", "Pelajar / Mahasiswa"],
+        ["会社員", "かいしゃいん", "Pegawai perusahaan"],
+        ["日本人", "にほんじん", "Orang Jepang"],
+        ["日本語", "にほんご", "Bahasa Jepang"],
+        ["英語", "えいご", "Bahasa Inggris"],
+        ["東京", "とうきょう", "Tokyo"],
+        ["京都", "きょうと", "Kyoto"],
+        ["大阪", "おおさか", "Osaka"],
+        ["富士山", "ふじさん", "Gunung Fuji"],
+        ["本", "ほん", "Buku"],
+        ["辞書", "じしょ", "Kamus"],
+        ["雑誌", "ざっし", "Majalah"],
+        ["新聞", "しんぶん", "Koran"],
+        ["鞄", "かばん", "Tas"],
+        ["時計", "とけい", "Jam"],
+        ["鍵", "かぎ", "Kunci"],
+        ["傘", "かさ", "Payung"],
+        ["教室", "きょうしつ", "Ruang kelas"],
+        ["食堂", "しょくどう", "Kantin / Ruang makan"],
+        ["事務所", "じむしょ", "Kantor"],
+        ["会議室", "かいぎしつ", "Ruang rapat"],
+        ["受付", "うけつけ", "Resepsionis"],
+        ["部屋", "へや", "Kamar / Ruangan"],
+        ["家", "いえ", "Rumah"],
+        ["会社", "かいしゃ", "Perusahaan"],
+        ["学校", "がっこう", "Sekolah"],
+        ["大学", "だいがく", "Universitas"],
+        ["駅", "えき", "Stasiun"],
+        ["今", "いま", "Sekarang"],
+        ["毎日", "まいにち", "Setiap hari"],
+        ["毎朝", "まいあさ", "Setiap pagi"],
+        ["毎晩", "まいばん", "Setiap malam"],
+        ["昨日", "きのう", "Kemarin"],
+        ["今日", "きょう", "Hari ini"],
+        ["明日", "あした", "Besok"],
+        ["朝", "あさ", "Pagi"],
+        ["昼", "ひる", "Siang"],
+        ["夜", "よる", "Malam"],
+        ["時", "じ", "Jam (pukul)"],
+        ["時間", "じかん", "Waktu / Jam (durasi)"],
+        ["週", "しゅう", "Minggu / Pekan"],
+        ["月", "つき", "Bulan"],
+        ["年", "とし", "Tahun"],
+        ["日曜日", "にちようび", "Hari Minggu"],
+        ["土曜日", "どようび", "Hari Sabtu"],
+        ["来週", "らいしゅう", "Minggu depan"],
+        ["来月", "らいげつ", "Bulan depan"],
+        ["電車", "でんしゃ", "Kereta listrik"],
+        ["自転車", "じてんしゃ", "Sepeda"],
+        ["飛行機", "ひこうき", "Pesawat"],
+        ["車", "くるま", "Mobil"],
+        ["映画", "えいが", "Film"],
+        ["音楽", "おんがく", "Musik"],
+        ["手紙", "てがみ", "Surat"],
+        ["写真", "しゃしん", "Foto"],
+        ["買い物", "かいもの", "Belanja"],
+        ["切手", "きって", "Prangko"],
+        ["紙", "かみ", "Kertas"],
+        ["花", "はな", "Bunga"],
+        ["友達", "ともだち", "Teman"],
+        ["家族", "かぞく", "Keluarga"],
+        ["誕生日", "たんじょうび", "Hari ulang tahun"],
+        ["町", "まち", "Kota"],
+        ["料理", "りょうり", "Masakan"],
+        ["食べ物", "たべもの", "Makanan"],
+        ["飲み物", "のみもの", "Minuman"],
+        ["水", "みず", "Air"],
+        ["お茶", "おちゃ", "Teh"],
+        ["国", "くに", "Negara"],
+        ["人", "ひと", "Orang"],
+        ["子供", "こども", "Anak"],
+        ["上", "うえ", "Atas"],
+        ["下", "した", "Bawah"],
+        ["前", "まえ", "Depan"],
+        ["後ろ", "うしろ", "Belakang"],
+        ["右", "みぎ", "Kanan"],
+        ["左", "ひだり", "Kiri"],
+        ["中", "なか", "Dalam"],
+        ["外", "そと", "Luar"],
+        ["隣", "となり", "Sebelah"],
+        ["近く", "ちかく", "Dekat"],
+        ["銀行", "ぎんこう", "Bank"],
+        ["郵便局", "ゆうびんきょく", "Kantor pos"],
+        ["公園", "こうえん", "Taman"],
+        ["病院", "びょういん", "Rumah sakit"],
+        ["机", "つくえ", "Meja"],
+        ["椅子", "いす", "Kursi"],
+        ["猫", "ねこ", "Kucing"],
+        ["犬", "いぬ", "Anjing"],
+        ["箱", "はこ", "Kotak"],
+        ["財布", "さいふ", "Dompet"],
+        ["夏", "なつ", "Musim panas"],
+        ["冬", "ふゆ", "Musim dingin"],
+        ["海", "うみ", "Laut"],
+        ["山", "やま", "Gunung"],
+        ["休み", "やすみ", "Libur / Istirahat"],
+        ["電気", "でんき", "Listrik / Lampu"],
+        ["窓", "まど", "Jendela"],
+        ["雨", "あめ", "Hujan"],
+        ["顔", "かお", "Wajah"],
+        ["仕事", "しごと", "Pekerjaan"],
+        ["薬", "くすり", "Obat"],
+        ["宿題", "しゅくだい", "PR / Tugas rumah"],
+        ["漢字", "かんじ", "Huruf kanji"],
+        ["趣味", "しゅみ", "Hobi"],
+        ["絵", "え", "Gambar / Lukisan"],
+        ["天気", "てんき", "Cuaca"],
+        ["物", "もの", "Barang / Benda"],
+        ["道", "みち", "Jalan"],
+        ["信号", "しんごう", "Lampu lalu lintas"],
+        ["音", "おと", "Suara / Bunyi"],
+        ["妹", "いもうと", "Adik perempuan"],
+        ["荷物", "にもつ", "Barang bawaan"],
+        ["田舎", "いなか", "Kampung halaman / Desa"],
+        ["晴れ", "はれ", "Cerah"],
+        ["雪", "ゆき", "Salju"],
+        ["風", "かぜ", "Angin"],
+        ["空", "そら", "Langit"],
+        ["花見", "はなみ", "Melihat bunga sakura"],
+        ["祭り", "まつり", "Festival / Perayaan"],
+        ["魚", "さかな", "Ikan"],
+        ["肉", "にく", "Daging"],
+        ["野菜", "やさい", "Sayuran"],
+        ["果物", "くだもの", "Buah-buahan"],
+        ["卵", "たまご", "Telur"],
+        ["牛乳", "ぎゅうにゅう", "Susu sapi"],
+        ["砂糖", "さとう", "Gula"],
+        ["塩", "しお", "Garam"],
+        ["箸", "はし", "Sumpit"],
+        ["皿", "さら", "Piring"],
+        ["靴", "くつ", "Sepatu"],
+        ["帽子", "ぼうし", "Topi"],
+        ["眼鏡", "めがね", "Kacamata"],
+        ["兄", "あに", "Kakak laki-laki"],
+        ["姉", "あね", "Kakak perempuan"],
+        ["弟", "おとうと", "Adik laki-laki"],
+        ["母", "はは", "Ibu"],
+        ["父", "ちち", "Ayah"],
+        ["医者", "いしゃ", "Dokter"],
+        ["銀行員", "ぎんこういん", "Pegawai bank"],
+        ["研究者", "けんきゅうしゃ", "Peneliti"],
+        ["色", "いろ", "Warna"]
+      ];
+
+      const IADJ_BASES = [
+        ["大きい", "おおきい", "Besar"],
+        ["小さい", "ちいさい", "Kecil"],
+        ["新しい", "あたらしい", "Baru"],
+        ["古い", "ふるい", "Lama / Tua"],
+        ["高い", "たかい", "Mahal / Tinggi"],
+        ["安い", "やすい", "Murah"],
+        ["暑い", "あつい", "Panas (cuaca)"],
+        ["寒い", "さむい", "Dingin (cuaca)"],
+        ["難しい", "むずかしい", "Sulit"],
+        ["易しい", "やさしい", "Mudah"],
+        ["忙しい", "いそがしい", "Sibuk"],
+        ["楽しい", "たのしい", "Menyenangkan"],
+        ["面白い", "おもしろい", "Menarik"],
+        ["赤い", "あかい", "Merah"],
+        ["青い", "あおい", "Biru"],
+        ["白い", "しろい", "Putih"],
+        ["黒い", "くろい", "Hitam"],
+        ["黄色い", "きいろい", "Kuning"],
+        ["明るい", "あかるい", "Terang"],
+        ["暗い", "くらい", "Gelap"],
+        ["暖かい", "あたたかい", "Hangat"],
+        ["涼しい", "すずしい", "Sejuk"],
+        ["重い", "おもい", "Berat"],
+        ["軽い", "かるい", "Ringan"],
+        ["長い", "ながい", "Panjang"],
+        ["短い", "みじかい", "Pendek"],
+        ["遠い", "とおい", "Jauh"],
+        ["近い", "ちかい", "Dekat"],
+        ["甘い", "あまい", "Manis"],
+        ["辛い", "からい", "Pedas"],
+        ["痛い", "いたい", "Sakit / Nyeri"],
+        ["危ない", "あぶない", "Berbahaya"],
+        ["汚い", "きたない", "Kotor"],
+        ["強い", "つよい", "Kuat"],
+        ["若い", "わかい", "Muda"],
+        ["欲しい", "ほしい", "Ingin (benda)"]
+      ];
+
+      const AADJ_BASES = [
+        ["静か", "しずか", "Tenang / Sepi"],
+        ["好き", "すき", "Suka"],
+        ["嫌い", "きらい", "Tidak suka"],
+        ["上手", "じょうず", "Pandai / Mahir"],
+        ["下手", "へた", "Kurang pandai"],
+        ["元気", "げんき", "Sehat / Semangat"],
+        ["暇", "ひま", "Senggang"],
+        ["有名", "ゆうめい", "Terkenal"],
+        ["親切", "しんせつ", "Ramah"],
+        ["便利", "べんり", "Praktis"],
+        ["大切", "たいせつ", "Penting"],
+        ["賑やか", "にぎやか", "Ramai"],
+        ["大丈夫", "だいじょうぶ", "Tidak apa-apa / Aman"],
+        ["大変", "たいへん", "Berat / Sangat"],
+        ["残念", "ざんねん", "Sayang sekali"],
+        ["心配", "しんぱい", "Khawatir"],
+        ["必要", "ひつよう", "Perlu / Butuh"],
+        ["特別", "とくべつ", "Istimewa / Khusus"],
+        ["十分", "じゅうぶん", "Cukup"]
+      ];
+
+      // [kata, awalan kalimat, arti frasa, subjek JP, subjek ID]
+      const VERB_EX = {
+"起きます":["6時{ろくじ}に ","bangun jam 6"],"寝ます":["11時{じゅういちじ}に ","tidur jam 11"],"働きます":["銀行{ぎんこう}で ","bekerja di bank"],"休みます":["会社{かいしゃ}を ","libur kerja"],
+"行きます":["学校{がっこう}へ ","pergi ke sekolah"],"来ます":["ここへ ","datang ke sini"],"帰ります":["うちへ ","pulang ke rumah"],"食べます":["パンを ","makan roti"],"飲みます":["コーヒーを ","minum kopi"],
+"見ます":["テレビを ","menonton TV"],"聞きます":["音楽{おんがく}を ","mendengarkan musik"],"読みます":["新聞{しんぶん}を ","membaca koran"],"書きます":["手紙{てがみ}を ","menulis surat"],"買います":["野菜{やさい}を ","membeli sayur"],
+"会います":["友達{ともだち}に ","bertemu teman"],"切ります":["紙{かみ}を ","memotong kertas"],"送ります":["荷物{にもつ}を ","mengirim paket"],"貸します":["友達{ともだち}に 本{ほん}を ","meminjamkan buku kepada teman"],"借ります":["友達{ともだち}に 本{ほん}を ","meminjam buku dari teman"],
+"教えます":["日本語{にほんご}を ","mengajar bahasa Jepang"],"習います":["先生{せんせい}に 漢字{かんじ}を ","belajar kanji dari guru"],"遊びます":["公園{こうえん}で ","bermain di taman"],"泳ぎます":["海{うみ}で ","berenang di laut"],"付けます":["電気{でんき}を ","menyalakan lampu"],
+"消します":["テレビを ","mematikan TV"],"待ちます":["駅{えき}で 友達{ともだち}を ","menunggu teman di stasiun"],"止めます":["ここに 車{くるま}を ","memarkir mobil di sini"],"作ります":["料理{りょうり}を ","memasak"],"乗ります":["電車{でんしゃ}に ","naik kereta"],
+"降ります":["駅{えき}で 電車{でんしゃ}を ","turun dari kereta di stasiun"],"浴びます":["シャワーを ","mandi dengan shower"],"洗います":["手{て}を ","mencuci tangan"],"払います":["お金{かね}を ","membayar"],"登ります":["山{やま}に ","mendaki gunung"],
+"泊まります":["ホテルに ","menginap di hotel"],"思います":["いいと ","berpendapat itu bagus"],"言います":["「おはよう」と ","mengucapkan \"ohayou\""],"渡ります":["橋{はし}を ","menyeberangi jembatan"],"回ります":["町{まち}を ","berkeliling kota"],
+"引きます":["ドアを ","menarik pintu"],"押します":["ボタンを ","menekan tombol"],"開けます":["窓{まど}を ","membuka jendela"],"閉めます":["ドアを ","menutup pintu"],"始めます":["勉強{べんきょう}を ","mulai belajar"],
+"終わります":["仕事{しごと}は 5時{ごじ}に ","selesai jam 5","pekerjaan saya"],"住みます":["寮{りょう}に ","tinggal di asrama"],"走ります":["公園{こうえん}を ","berlari di taman"],"歩きます":["駅{えき}まで ","berjalan kaki sampai stasiun"],"座ります":["いすに ","duduk di kursi"],
+"立ちます":["ドアの 前{まえ}に ","berdiri di depan pintu"],"持ちます":["かばんを ","membawa tas"],"直します":["自転車{じてんしゃ}を ","memperbaiki sepeda"],"歌います":["歌{うた}を ","menyanyikan lagu"],"踊ります":["友達{ともだち}と ","menari bersama teman"],
+"置きます":["机{つくえ}に 本{ほん}を ","meletakkan buku di meja"],"運びます":["荷物{にもつ}を ","mengangkut barang"],"選びます":["プレゼントを ","memilih hadiah"],"手伝います":["母{はは}を ","membantu ibu"],"忘れます":["宿題{しゅくだい}を ","lupa membawa PR"],
+"覚えます":["新{あたら}しい 言葉{ことば}を ","menghafal kata baru"],"答えます":["質問{しつもん}に ","menjawab pertanyaan"],"調べます":["辞書{じしょ}で 言葉{ことば}を ","mencari kata di kamus"]
+      };
+
+      const NOUN_EX = `私|私{わたし}は インドネシア人{じん}です。|Saya orang Indonesia.
+先生|田中{たなか}さんは 日本語{にほんご}の 先生{せんせい}です。|Pak Tanaka adalah guru bahasa Jepang.
+学生|弟{おとうと}は 学生{がくせい}です。|Adik laki-laki saya seorang pelajar.
+会社員|父{ちち}は 会社員{かいしゃいん}です。|Ayah saya pegawai perusahaan.
+日本人|山田{やまだ}さんは 日本人{にほんじん}です。|Pak Yamada orang Jepang.
+日本語|毎日{まいにち} 日本語{にほんご}を 勉強{べんきょう}します。|Saya belajar bahasa Jepang setiap hari.
+英語|姉{あね}は 英語{えいご}が 上手{じょうず}です。|Kakak perempuan saya pandai bahasa Inggris.
+東京|東京{とうきょう}は 大{おお}きい 町{まち}です。|Tokyo adalah kota besar.
+京都|京都{きょうと}に 古{ふる}い お寺{てら}が あります。|Di Kyoto ada kuil tua.
+大阪|大阪{おおさか}の 食{た}べ物{もの}は おいしいです。|Makanan Osaka enak.
+富士山|富士山{ふじさん}は 高{たか}いです。|Gunung Fuji itu tinggi.
+本|図書館{としょかん}で 本{ほん}を 読{よ}みます。|Saya membaca buku di perpustakaan.
+辞書|辞書{じしょ}で 漢字{かんじ}を 調{しら}べます。|Saya mencari kanji di kamus.
+雑誌|これは 車{くるま}の 雑誌{ざっし}です。|Ini majalah mobil.
+新聞|父{ちち}は 朝{あさ} 新聞{しんぶん}を 読{よ}みます。|Ayah membaca koran di pagi hari.
+鞄|鞄{かばん}の 中{なか}に 本{ほん}が あります。|Di dalam tas ada buku.
+時計|この 時計{とけい}は 日本{にほん}のです。|Jam ini buatan Jepang.
+鍵|鍵{かぎ}は 机{つくえ}の 上{うえ}です。|Kuncinya di atas meja.
+傘|雨{あめ}ですから、傘{かさ}を 持{も}って いきます。|Karena hujan, saya membawa payung.
+教室|教室{きょうしつ}に 学生{がくせい}が います。|Di kelas ada pelajar.
+食堂|昼{ひる}ご飯{はん}は 食堂{しょくどう}で 食{た}べます。|Saya makan siang di kantin.
+事務所|先生{せんせい}は 事務所{じむしょ}に います。|Guru ada di kantor.
+会議室|会議室{かいぎしつ}は 2階{にかい}です。|Ruang rapat ada di lantai 2.
+受付|受付{うけつけ}は あそこです。|Resepsionis ada di sana.
+部屋|私{わたし}の 部屋{へや}は 狭{せま}いです。|Kamar saya sempit.
+家|私{わたし}の 家{いえ}は 駅{えき}の 近{ちか}くです。|Rumah saya dekat stasiun.
+会社|9時{くじ}に 会社{かいしゃ}へ 行{い}きます。|Saya pergi ke kantor jam 9.
+学校|学校{がっこう}は 8時{はちじ}に 始{はじ}まります。|Sekolah mulai jam 8.
+大学|兄{あに}は 大学{だいがく}で 勉強{べんきょう}して います。|Kakak laki-laki saya kuliah.
+駅|駅{えき}で 友達{ともだち}に 会{あ}います。|Saya bertemu teman di stasiun.
+今|今{いま} 3時{さんじ}です。|Sekarang jam 3.
+毎日|毎日{まいにち} 走{はし}ります。|Saya berlari setiap hari.
+毎朝|毎朝{まいあさ} パンを 食{た}べます。|Saya makan roti setiap pagi.
+毎晩|毎晩{まいばん} 11時{じゅういちじ}に 寝{ね}ます。|Saya tidur jam 11 setiap malam.
+昨日|昨日{きのう} 映画{えいが}を 見{み}ました。|Kemarin saya menonton film.
+今日|今日{きょう}は いい 天気{てんき}です。|Hari ini cuacanya bagus.
+明日|明日{あした} 京都{きょうと}へ 行{い}きます。|Besok saya pergi ke Kyoto.
+朝|朝{あさ} シャワーを 浴{あ}びます。|Pagi hari saya mandi.
+昼|昼{ひる} うどんを 食{た}べます。|Siang hari saya makan udon.
+夜|夜{よる} 日本語{にほんご}を 勉強{べんきょう}します。|Malam hari saya belajar bahasa Jepang.
+時|今{いま} 何時{なんじ}ですか。|Sekarang jam berapa?
+時間|時間{じかん}が ありません。|Saya tidak punya waktu.
+週|週{しゅう}に 2回{にかい} テニスを します。|Saya main tenis 2 kali seminggu.
+月|今夜{こんや}の 月{つき}は きれいです。|Bulan malam ini indah.
+年|新{あたら}しい 年{とし}が 始{はじ}まります。|Tahun baru akan dimulai.
+日曜日|日曜日{にちようび}は 休{やす}みです。|Hari Minggu libur.
+土曜日|土曜日{どようび}に 買{か}い物{もの}します。|Saya belanja pada hari Sabtu.
+来週|来週{らいしゅう} テストが あります。|Minggu depan ada ujian.
+来月|来月{らいげつ} 日本{にほん}へ 行{い}きます。|Bulan depan saya pergi ke Jepang.
+電車|電車{でんしゃ}で 会社{かいしゃ}へ 行{い}きます。|Saya pergi ke kantor naik kereta.
+自転車|自転車{じてんしゃ}で 学校{がっこう}へ 行{い}きます。|Saya ke sekolah naik sepeda.
+飛行機|飛行機{ひこうき}で バリへ 行{い}きます。|Saya ke Bali naik pesawat.
+車|父{ちち}の 車{くるま}は 白{しろ}いです。|Mobil ayah berwarna putih.
+映画|友達{ともだち}と 映画{えいが}を 見{み}ます。|Saya menonton film bersama teman.
+音楽|部屋{へや}で 音楽{おんがく}を 聞{き}きます。|Saya mendengarkan musik di kamar.
+手紙|母{はは}に 手紙{てがみ}を 書{か}きます。|Saya menulis surat untuk ibu.
+写真|ここで 写真{しゃしん}を 撮{と}っても いいですか。|Bolehkah saya memotret di sini?
+買い物|スーパーで 買{か}い物{もの}します。|Saya belanja di supermarket.
+切手|郵便局{ゆうびんきょく}で 切手{きって}を 買{か}います。|Saya membeli prangko di kantor pos.
+紙|紙{かみ}に 名前{なまえ}を 書{か}いて ください。|Tolong tulis nama di kertas.
+花|母{はは}に 花{はな}を あげます。|Saya memberi bunga kepada ibu.
+友達|週末{しゅうまつ} 友達{ともだち}と 遊{あそ}びます。|Akhir pekan saya main bersama teman.
+家族|私{わたし}の 家族{かぞく}は 4人{よにん}です。|Keluarga saya 4 orang.
+誕生日|私{わたし}の 誕生日{たんじょうび}は 5月{ごがつ}です。|Ulang tahun saya bulan Mei.
+町|この 町{まち}は 静{しず}かです。|Kota ini tenang.
+料理|母{はは}の 料理{りょうり}は おいしいです。|Masakan ibu enak.
+食べ物|好{す}きな 食{た}べ物{もの}は 何{なん}ですか。|Apa makanan kesukaanmu?
+飲み物|冷{つめ}たい 飲{の}み物{もの}を ください。|Minta minuman dingin.
+水|水{みず}を 一杯{いっぱい} ください。|Minta segelas air.
+お茶|一緒{いっしょ}に お茶{ちゃ}を 飲{の}みませんか。|Mau minum teh bersama?
+国|お国{くに}は どちらですか。|Anda berasal dari negara mana?
+人|あの 人{ひと}は だれですか。|Orang itu siapa?
+子供|公園{こうえん}に 子供{こども}が います。|Di taman ada anak-anak.
+上|机{つくえ}の 上{うえ}に 本{ほん}が あります。|Di atas meja ada buku.
+下|いすの 下{した}に 猫{ねこ}が います。|Di bawah kursi ada kucing.
+前|駅{えき}の 前{まえ}に 銀行{ぎんこう}が あります。|Di depan stasiun ada bank.
+後ろ|家{いえ}の 後{うし}ろに 山{やま}が あります。|Di belakang rumah ada gunung.
+右|銀行{ぎんこう}の 右{みぎ}に 本屋{ほんや}が あります。|Di kanan bank ada toko buku.
+左|次{つぎ}の 角{かど}を 左{ひだり}へ 曲{ま}がります。|Di tikungan berikutnya belok kiri.
+中|箱{はこ}の 中{なか}に 何{なに}も ありません。|Di dalam kotak tidak ada apa-apa.
+外|外{そと}は 寒{さむ}いです。|Di luar dingin.
+隣|郵便局{ゆうびんきょく}の 隣{となり}に 公園{こうえん}が あります。|Di sebelah kantor pos ada taman.
+近く|駅{えき}の 近{ちか}くに スーパーが あります。|Di dekat stasiun ada supermarket.
+銀行|銀行{ぎんこう}は 9時{くじ}から 3時{さんじ}までです。|Bank buka dari jam 9 sampai jam 3.
+郵便局|郵便局{ゆうびんきょく}で 荷物{にもつ}を 送{おく}ります。|Saya mengirim paket di kantor pos.
+公園|公園{こうえん}を 散歩{さんぽ}します。|Saya jalan-jalan di taman.
+病院|熱{ねつ}が ありますから、病院{びょういん}へ 行{い}きます。|Karena demam, saya pergi ke rumah sakit.
+机|机{つくえ}の 上{うえ}を 掃除{そうじ}します。|Saya membersihkan atas meja.
+椅子|この いすに 座{すわ}っても いいですか。|Boleh saya duduk di kursi ini?
+猫|うちの 猫{ねこ}は 黒{くろ}いです。|Kucing di rumah saya hitam.
+犬|朝{あさ} 犬{いぬ}と 散歩{さんぽ}します。|Pagi hari saya jalan-jalan bersama anjing.
+箱|この 箱{はこ}は 重{おも}いです。|Kotak ini berat.
+財布|財布{さいふ}を 忘{わす}れました。|Saya lupa membawa dompet.
+夏|夏{なつ}は 海{うみ}で 泳{およ}ぎます。|Saat musim panas saya berenang di laut.
+冬|日本{にほん}の 冬{ふゆ}は 寒{さむ}いです。|Musim dingin di Jepang itu dingin.
+海|海{うみ}は 青{あお}いです。|Laut berwarna biru.
+山|週末{しゅうまつ} 山{やま}に 登{のぼ}ります。|Akhir pekan saya mendaki gunung.
+休み|休{やす}みは 何{なに}を しますか。|Apa yang kamu lakukan saat libur?
+電気|電気{でんき}を 消{け}して ください。|Tolong matikan lampunya.
+窓|暑{あつ}いですから、窓{まど}を 開{あ}けます。|Karena panas, saya membuka jendela.
+雨|午後{ごご}から 雨{あめ}です。|Mulai siang akan hujan.
+顔|朝{あさ} 顔{かお}を 洗{あら}います。|Pagi hari saya mencuci muka.
+仕事|仕事{しごと}は 忙{いそが}しいですが、楽{たの}しいです。|Pekerjaannya sibuk tetapi menyenangkan.
+薬|ご飯{はん}の 後{あと}で 薬{くすり}を 飲{の}みます。|Saya minum obat sesudah makan.
+宿題|夜{よる} 宿題{しゅくだい}を します。|Malam hari saya mengerjakan PR.
+漢字|この 漢字{かんじ}の 読{よ}み方{かた}は 何{なん}ですか。|Bagaimana cara baca kanji ini?
+趣味|私{わたし}の 趣味{しゅみ}は 料理{りょうり}です。|Hobi saya memasak.
+絵|妹{いもうと}は 絵{え}を かくのが 好{す}きです。|Adik perempuan saya suka menggambar.
+天気|明日{あした}の 天気{てんき}は どうですか。|Bagaimana cuaca besok?
+物|大切{たいせつ}な 物{もの}を なくしました。|Saya kehilangan barang penting.
+道|この 道{みち}を まっすぐ 行{い}って ください。|Silakan lurus terus di jalan ini.
+信号|あの 信号{しんごう}を 右{みぎ}へ 曲{ま}がって ください。|Silakan belok kanan di lampu lalu lintas itu.
+音|変{へん}な 音{おと}が します。|Terdengar suara aneh.
+妹|妹{いもうと}は 10歳{じゅっさい}です。|Adik perempuan saya berumur 10 tahun.
+荷物|荷物{にもつ}を 持{も}ちましょうか。|Mau saya bawakan barangnya?
+田舎|夏休{なつやす}みに 田舎{いなか}へ 帰{かえ}ります。|Saat libur musim panas saya pulang kampung.
+晴れ|明日{あした}は 晴{は}れです。|Besok cerah.
+雪|北海道{ほっかいどう}は 雪{ゆき}が 多{おお}いです。|Di Hokkaido banyak salju.
+風|今日{きょう}は 風{かぜ}が 強{つよ}いです。|Hari ini anginnya kencang.
+空|空{そら}が きれいです。|Langitnya indah.
+花見|4月{しがつ}に 花見{はなみ}を します。|Bulan April kami melihat bunga sakura.
+祭り|京都{きょうと}の 祭{まつ}りは 有名{ゆうめい}です。|Festival di Kyoto terkenal.
+魚|晩{ばん}ご飯{はん}に 魚{さかな}を 食{た}べます。|Saya makan ikan saat makan malam.
+肉|私{わたし}は 肉{にく}が 好{す}きです。|Saya suka daging.
+野菜|毎日{まいにち} 野菜{やさい}を 食{た}べます。|Saya makan sayur setiap hari.
+果物|果物{くだもの}の 中{なか}で りんごが いちばん 好{す}きです。|Di antara buah, saya paling suka apel.
+卵|朝{あさ} 卵{たまご}を 二{ふた}つ 食{た}べます。|Pagi hari saya makan dua telur.
+牛乳|寝{ね}る 前{まえ}に 牛乳{ぎゅうにゅう}を 飲{の}みます。|Sebelum tidur saya minum susu.
+砂糖|コーヒーに 砂糖{さとう}を 入{い}れます。|Saya memasukkan gula ke dalam kopi.
+塩|塩{しお}を 取{と}って ください。|Tolong ambilkan garam.
+箸|箸{はし}で ご飯{はん}を 食{た}べます。|Saya makan nasi dengan sumpit.
+皿|皿{さら}を 洗{あら}います。|Saya mencuci piring.
+靴|新{あたら}しい 靴{くつ}を 買{か}いました。|Saya membeli sepatu baru.
+帽子|あの 帽子{ぼうし}を かぶった 人{ひと}は 兄{あに}です。|Orang bertopi itu kakak laki-laki saya.
+眼鏡|眼鏡{めがね}を かけて 本{ほん}を 読{よ}みます。|Saya membaca buku memakai kacamata.
+兄|兄{あに}は 医者{いしゃ}です。|Kakak laki-laki saya dokter.
+姉|姉{あね}は 東京{とうきょう}に 住{す}んで います。|Kakak perempuan saya tinggal di Tokyo.
+弟|弟{おとうと}は サッカーが 好{す}きです。|Adik laki-laki saya suka sepak bola.
+母|母{はは}は 料理{りょうり}が 上手{じょうず}です。|Ibu saya pandai memasak.
+父|父{ちち}は 毎朝{まいあさ} 走{はし}ります。|Ayah saya berlari setiap pagi.
+医者|医者{いしゃ}に 薬{くすり}を もらいました。|Saya mendapat obat dari dokter.
+銀行員|姉{あね}は 銀行員{ぎんこういん}です。|Kakak perempuan saya pegawai bank.
+研究者|田中{たなか}さんは 大学{だいがく}の 研究者{けんきゅうしゃ}です。|Pak Tanaka peneliti di universitas.
+色|好{す}きな 色{いろ}は 青{あお}です。|Warna kesukaan saya biru.`;
+
+      // [subjek JP, subjek ID, arti sifat]
+      const IADJ_EX = {
+"大きい":["この かばんは ","Tas ini","besar"],"小さい":["私{わたし}の 部屋{へや}は ","Kamar saya","kecil"],"新しい":["この パソコンは ","Komputer ini","baru"],"古い":["その 時計{とけい}は ","Jam itu","tua"],
+"高い":["この 靴{くつ}は ","Sepatu ini","mahal"],"安い":["あの 店{みせ}は ","Toko itu","murah"],"暑い":["夏{なつ}の 東京{とうきょう}は ","Tokyo saat musim panas","panas"],"寒い":["山{やま}の 上{うえ}は ","Di puncak gunung","dingin"],
+"難しい":["日本語{にほんご}の テストは ","Ujian bahasa Jepang","sulit"],"易しい":["この 本{ほん}は ","Buku ini","mudah"],"忙しい":["仕事{しごと}は ","Pekerjaan saya","sibuk"],"楽しい":["旅行{りょこう}は ","Perjalanannya","menyenangkan"],
+"面白い":["この 映画{えいが}は ","Film ini","menarik"],"赤い":["この 花{はな}は ","Bunga ini","merah"],"青い":["この 海{うみ}は ","Laut ini","biru"],"白い":["この シャツは ","Kemeja ini","putih"],"黒い":["あの 犬{いぬ}は ","Anjing itu","hitam"],
+"黄色い":["この 傘{かさ}は ","Payung ini","kuning"],"明るい":["この 部屋{へや}は ","Ruangan ini","terang"],"暗い":["外{そと}は ","Di luar","gelap"],"暖かい":["この セーターは ","Sweter ini","hangat"],"涼しい":["朝{あさ}は ","Udara pagi","sejuk"],
+"重い":["この 荷物{にもつ}は ","Barang ini","berat"],"軽い":["この かばんは ","Tas ini","ringan"],"長い":["この 川{かわ}は ","Sungai ini","panjang"],"短い":["休{やす}みは ","Liburannya","pendek"],"遠い":["駅{えき}は ","Stasiunnya","jauh"],
+"近い":["学校{がっこう}は ","Sekolahnya","dekat"],"甘い":["この ケーキは ","Kue ini","manis"],"辛い":["この 料理{りょうり}は ","Masakan ini","pedas"],"痛い":["足{あし}は ","Kaki saya","sakit"],"危ない":["この 道{みち}は ","Jalan ini","berbahaya"],
+"汚い":["この 川{かわ}は ","Sungai ini","kotor"],"強い":["風{かぜ}は ","Anginnya","kencang/kuat"],"若い":["あの 先生{せんせい}は ","Guru itu","muda"],"欲しい":["新{あたら}しい 車{くるま}が ","Mobil baru","saya inginkan"]
+      };
+
+      // [kalimat dasar, arti] [frasa dengan な, arti] [negatif, arti]
+      const AADJ_EX = `静か|この 町{まち}は 静{しず}かです。|Kota ini tenang.|静{しず}かな 町{まち}|kota yang tenang
+好き|私{わたし}は 猫{ねこ}が 好{す}きです。|Saya suka kucing.|好{す}きな 食{た}べ物{もの}|makanan kesukaan
+嫌い|弟{おとうと}は 野菜{やさい}が 嫌{きら}いです。|Adik saya tidak suka sayur.|嫌{きら}いな 色{いろ}|warna yang tidak disukai
+上手|姉{あね}は 歌{うた}が 上手{じょうず}です。|Kakak pandai bernyanyi.|上手{じょうず}な 絵{え}|gambar yang bagus
+下手|私{わたし}は テニスが 下手{へた}です。|Saya kurang pandai tenis.|下手{へた}な 字{じ}|tulisan yang jelek
+元気|祖母{そぼ}は 元気{げんき}です。|Nenek saya sehat.|元気{げんき}な 子供{こども}|anak yang bersemangat
+暇|明日{あした}は 暇{ひま}です。|Besok saya senggang.|暇{ひま}な 時間{じかん}|waktu senggang
+有名|この お寺{てら}は 有名{ゆうめい}です。|Kuil ini terkenal.|有名{ゆうめい}な 歌手{かしゅ}|penyanyi terkenal
+親切|山田{やまだ}さんは 親切{しんせつ}です。|Pak Yamada ramah.|親切{しんせつ}な 人{ひと}|orang yang ramah
+便利|コンビニは 便利{べんり}です。|Minimarket itu praktis.|便利{べんり}な アプリ|aplikasi yang praktis
+大切|家族{かぞく}は 大切{たいせつ}です。|Keluarga itu penting.|大切{たいせつ}な 物{もの}|barang yang berharga
+賑やか|駅{えき}の 前{まえ}は にぎやかです。|Depan stasiun ramai.|にぎやかな 町{まち}|kota yang ramai
+大丈夫|この 水{みず}は 飲{の}んでも 大丈夫{だいじょうぶ}です。|Air ini aman diminum.||
+大変|この 仕事{しごと}は 大変{たいへん}です。|Pekerjaan ini berat.|大変{たいへん}な 仕事{しごと}|pekerjaan yang berat
+残念|雨{あめ}で 残念{ざんねん}です。|Sayang sekali hujan.|残念{ざんねん}な ニュース|berita yang mengecewakan
+心配|テストが 心配{しんぱい}です。|Saya khawatir soal ujian.||
+必要|パスポートが 必要{ひつよう}です。|Paspor diperlukan.|必要{ひつよう}な 物{もの}|barang yang diperlukan
+特別|今日{きょう}は 特別{とくべつ}です。|Hari ini istimewa.|特別{とくべつ}な 料理{りょうり}|masakan istimewa
+十分|時間{じかん}は 十分{じゅうぶん}です。|Waktunya cukup.|十分{じゅうぶん}な お金{かね}|uang yang cukup`;
+
+      // Partikel: kalimat|petunjuk|pilihan (yang pertama = benar)|penjelasan|arti
+      const PARTICLE_RAW = `私{わたし}（　） 学生{がくせい}です。|Topik kalimat|は,を,で,に|は (dibaca "wa") menandai topik.|Saya pelajar.
+水{みず}（　） 飲{の}みます。|Objek kata kerja|を,に,で,へ|を menandai benda yang dikenai aksi.|Saya minum air.
+毎日{まいにち} 7時{しちじ}（　） 起{お}きます。|Waktu tertentu|に,を,で,と|に dipakai setelah jam tertentu.|Saya bangun jam 7 setiap hari.
+図書館{としょかん}（　） 本{ほん}を 読{よ}みます。|Tempat aktivitas|で,に,へ,から|で menandai tempat terjadinya aktivitas.|Saya membaca buku di perpustakaan.
+明日{あした} 東京{とうきょう}（　） 行{い}きます。|Arah tujuan|へ,を,で,と|へ (dibaca "e") menunjukkan arah.|Besok saya pergi ke Tokyo.
+9時{くじ}（　） 5時{ごじ}まで 働{はたら}きます。|Awal waktu|から,で,に,を|から = dari.|Saya bekerja dari jam 9 sampai jam 5.
+9時{くじ}から 5時{ごじ}（　） 働{はたら}きます。|Akhir waktu|まで,を,へ,と|まで = sampai.|Saya bekerja dari jam 9 sampai jam 5.
+この 本{ほん}は 先生{せんせい}（　）です。|Kepemilikan|の,を,へ,で|の bisa berarti "milik".|Buku ini milik guru.
+友達{ともだち}（　） 映画{えいが}を 見{み}ます。|Bersama siapa|と,で,を,へ|と = bersama.|Saya menonton film bersama teman.
+かばんの 中{なか}（　） 鍵{かぎ}が あります。|Lokasi keberadaan|に,で,を,へ|あります/います memakai に untuk lokasi.|Di dalam tas ada kunci.
+机{つくえ}の 上{うえ}に 本{ほん}（　） あります。|Benda yang ada|が,を,へ,で|Benda yang ada ditandai が.|Di atas meja ada buku.
+電車{でんしゃ}（　） 学校{がっこう}へ 行{い}きます。|Alat transportasi|で,に,を,から|で menandai kendaraan yang dipakai.|Saya ke sekolah naik kereta.
+スーパーで りんご（　） みかんなどを 買{か}いました。|Contoh beberapa benda|や,へ,から,まで|や〜など = ... dan lain-lain.|Di supermarket saya membeli apel, jeruk, dan lainnya.
+田中{たなか}さんは 学生{がくせい}です。私{わたし}（　） 学生{がくせい}です。|Juga|も,を,へ,で|も = juga.|Tanaka pelajar. Saya juga pelajar.
+いい 天気{てんき}です（　）。 ―― ええ、そうですね。|Minta persetujuan|ね,を,に,へ|ね meminta persetujuan lawan bicara.|Cuacanya bagus, ya. ―― Iya, benar.
+この 本{ほん}、とても 面白{おもしろ}いです（　）。ぜひ 読{よ}んで ください。|Memberi tahu informasi|よ,を,に,から|よ menegaskan informasi baru.|Buku ini menarik sekali, lho. Bacalah.
+これは 何{なん}です（　）。|Kalimat tanya|か,を,に,へ|か membentuk pertanyaan.|Ini apa?
+ペン（　） 手紙{てがみ}を 書{か}きます。|Alat|で,に,へ,と|で juga menandai alat.|Saya menulis surat dengan pulpen.
+駅{えき}（　） 歩{ある}いて 10分{じゅっぷん}です。|Titik asal|から,を,と,や|駅から = dari stasiun.|10 menit jalan kaki dari stasiun.`;
+
+      // Tiap bab: judul, pola, kosakata, 4 soal tata bahasa (jawaban benar = pilihan pertama)
+      const BAB = [
+["Perkenalan diri","〜は 〜です","私 先生 学生 会社員 日本人 医者",`私{わたし}（　） リナです。|は,を,で,へ|Nama saya Rina.
+リナさんは 学生{がくせい}（　）。|です,ます,ません,ました|Rina adalah pelajar.
+私{わたし}は 先生{せんせい}（　）。|じゃ ありません,ません,くないです,ないです|Saya bukan guru.
+あの 人{ひと}は 医者{いしゃ}です（　）。|か,を,に,へ|Apakah orang itu dokter?`],
+["Ini, itu, milik siapa","これ・それ・あれ, 〜の","本 辞書 鞄 時計 傘 鍵",`（　）は 私{わたし}の 本{ほん}です。|これ,この,ここ,こんな|Ini buku saya.
+（　） かばんは だれのですか。|この,これ,ここ,こちら|Tas ini milik siapa?
+それは 日本語{にほんご}（　） 辞書{じしょ}です。|の,を,に,と|Itu kamus bahasa Jepang.
+それは かぎです（　）、傘{かさ}ですか。|か,と,や,も|Itu kunci atau payung?`],
+["Tempat dan lokasi","ここ・そこ・あそこ, どこ","教室 食堂 事務所 会議室 受付 部屋",`食堂{しょくどう}は （　）ですか。|どこ,だれ,なに,いつ|Kantinnya di mana?
+（　）は 受付{うけつけ}です。|ここ,この,こんな,こう|Di sini resepsionis.
+お手洗{てあら}いは （　）です。|あそこ,あの,あれの,あんな|Toiletnya di sana.
+会議室{かいぎしつ}は 2階{にかい}（　）。|です,ます,あり,いる|Ruang rapat ada di lantai 2.`],
+["Jam dan kegiatan harian","〜時, 〜ます・〜ました","起きます 寝ます 働きます 休みます 毎朝 今",`毎朝{まいあさ} 6時{ろくじ}（　） 起{お}きます。|に,を,で,へ|Setiap pagi saya bangun jam 6.
+昨日{きのう} 11時{じゅういちじ}に 寝{ね}（　）。|ました,ます,ません,ましょう|Kemarin saya tidur jam 11.
+日曜日{にちようび}は 働{はたら}き（　）。|ません,ました,ませんでした,たいでした|Hari Minggu saya tidak bekerja.
+銀行{ぎんこう}は 9時{くじ}（　） 3時{さんじ}までです。|から,を,に,で|Bank buka dari jam 9 sampai jam 3.`],
+["Pergi, datang, pulang","〜へ 行きます","行きます 来ます 帰ります 電車 駅 飛行機",`日本{にほん}（　） 行{い}きます。|へ,を,で,が|Saya pergi ke Jepang.
+バス（　） 会社{かいしゃ}へ 行{い}きます。|で,に,を,と|Saya ke kantor naik bus.
+家族{かぞく}（　） 来{き}ました。|と,を,で,へ|Saya datang bersama keluarga.
+昨日{きのう}は どこ（　） 行{い}きませんでした。|へも,がも,をも,へは何|Kemarin saya tidak pergi ke mana pun.`],
+["Aktivitas sehari-hari","〜を 〜ます, 〜ませんか","食べます 飲みます 見ます 聞きます 読みます 映画",`パン（　） 食{た}べます。|を,に,で,へ|Saya makan roti.
+公園{こうえん}（　） テニスを します。|で,に,を,へ|Saya bermain tenis di taman.
+一緒{いっしょ}に 映画{えいが}を 見{み}（　）。|ませんか,ました,ませんでした,ないです|Mau menonton film bersama?
+日曜日{にちようび} （　）を しましたか。|何{なに},だれ,どこ,いつ|Hari Minggu kamu melakukan apa?`],
+["Alat, memberi, menerima","〜で, あげます・もらいます","切ります 送ります 貸します 借ります 教えます 手紙",`箸{はし}（　） ご飯{はん}を 食{た}べます。|で,を,に,へ|Saya makan nasi dengan sumpit.
+母{はは}（　） 花{はな}を あげます。|に,を,で,へ|Saya memberi bunga kepada ibu.
+友達{ともだち}に 本{ほん}を （　）ました。（meminjam dari teman）|借{か}り,貸{か}し,あげ,教{おし}え|Saya meminjam buku dari teman.
+もう ご飯{はん}を 食{た}べましたか。―― はい、（　） 食{た}べました。|もう,まだ,あまり,全然{ぜんぜん}|Sudah makan? Ya, sudah.`],
+["Kata sifat","い形容詞・な形容詞","大きい 小さい 新しい 古い 静か 有名",`ここは 静{しず}か（　） 町{まち}です。|な,い,の,に|Ini kota yang tenang.
+この 本{ほん}は あまり 面白{おもしろ}（　）。|くないです,いです,じゃありません,くです|Buku ini tidak begitu menarik.
+富士山{ふじさん}は 高{たか}（　） 山{やま}です。|い,な,の,くて|Gunung Fuji adalah gunung yang tinggi.
+日本語{にほんご}は 難{むずか}しいです（　）、面白{おもしろ}いです。|が,を,に,へ|Bahasa Jepang sulit, tetapi menarik.`],
+["Suka, pandai, paham","〜が 好きです, 〜から","好き 嫌い 上手 下手 音楽 料理",`私{わたし}は 音楽{おんがく}（　） 好{す}きです。|が,を,に,で|Saya suka musik.
+姉{あね}は 料理{りょうり}（　） 上手{じょうず}です。|が,を,へ,で|Kakak perempuan saya pandai memasak.
+時間{じかん}が ありません（　）、行{い}きません。|から,まで,より,だけ|Karena tidak ada waktu, saya tidak pergi.
+英語{えいご}が （　） わかります。|少{すこ}し,全然{ぜんぜん},あまり,一度{いちど}も|Saya sedikit paham bahasa Inggris.`],
+["Ada dan posisi","あります・います","上 下 前 後ろ 中 隣",`公園{こうえん}に 子供{こども}が （　）。|います,あります,です,します|Di taman ada anak.
+箱{はこ}の 中{なか}に 時計{とけい}が （　）。|あります,います,です,します|Di dalam kotak ada jam.
+銀行{ぎんこう}は 駅{えき}（　） 前{まえ}です。|の,を,で,へ|Bank ada di depan stasiun.
+本屋{ほんや}は 銀行{ぎんこう}（　） 郵便局{ゆうびんきょく}の 間{あいだ}です。|と,や,も,を|Toko buku di antara bank dan kantor pos.`],
+["Jumlah dan durasi","助数詞, 〜ぐらい","時間 週 切手 果物 買い物 休み",`りんごを （　） 買{か}いました。|四{よっ}つ,四人{よにん},四枚{よんまい},四台{よんだい}|Saya membeli 4 apel.
+切手{きって}を 2（　） ください。|枚{まい},台{だい},本{ほん},人{にん}|Minta 2 lembar prangko.
+1週間{いっしゅうかん}（　） 2回{にかい} 泳{およ}ぎます。|に,を,で,へ|Saya berenang 2 kali seminggu.
+日本語{にほんご}を （　） 勉強{べんきょう}しましたか。|どのぐらい,いくら,いくつ,どれ|Berapa lama kamu belajar bahasa Jepang?`],
+["Lampau dan perbandingan","〜でした, 〜より","暑い 寒い 難しい 易しい 夏 冬",`昨日{きのう}は 暑{あつ}（　）。|かったです,いでした,でした,くでした|Kemarin panas.
+昨日{きのう}は 雨{あめ}（　）。|でした,かったです,ました,いです|Kemarin hujan.
+東京{とうきょう}は 大阪{おおさか}（　） 大{おお}きいです。|より,まで,から,ほう|Tokyo lebih besar daripada Osaka.
+季節{きせつ}で 夏{なつ}が （　） 好{す}きです。|いちばん,もっと,より,ずつ|Di antara musim, saya paling suka musim panas.`],
+["Keinginan","欲しい, 〜たい, 〜に 行きます","欲しい 遊びます 泳ぎます 海 山 車",`新{あたら}しい 車{くるま}（　） 欲{ほ}しいです。|が,へ,で,と|Saya ingin mobil baru.
+お茶{ちゃ}を 飲{の}み（　）です。|たい,ます,ない,ましょう|Saya ingin minum teh.
+海{うみ}へ 泳{およ}ぎ（　） 行{い}きます。|に,を,で,と|Saya pergi ke laut untuk berenang.
+疲{つか}れましたね。少{すこ}し 休{やす}み（　）。|ましょう,ました,ません,たかった|Capek, ya. Ayo istirahat sebentar.`],
+["Bentuk て","〜て ください, 〜て います","付けます 消します 待ちます 止めます 電気 窓",`ちょっと （　） ください。|待{ま}って,待{ま}ちて,待{ま}て,待{ま}ちって|Tolong tunggu sebentar.
+電気{でんき}を （　） ください。|消{け}して,消{け}って,消{け}すて,消{け}しって|Tolong matikan lampunya.
+今{いま} 雨{あめ}が （　） います。|降{ふ}って,降{ふ}りて,降{ふ}るて,降{ふ}んで|Sekarang sedang hujan.
+窓{まど}を （　） ましょうか。|開{あ}け,開{あ}けて,開{あ}ける,開{あ}けた|Mau saya bukakan jendela?`],
+["Izin, larangan, keadaan","〜ても いい, 〜ては いけません","作ります 乗ります 住みます 写真 家族 仕事",`ここで 写真{しゃしん}を 撮{と}っても （　）ですか。|いい,いけない,ほしい,たい|Boleh memotret di sini?
+ここで たばこを 吸{す}っては （　）。|いけません,いいです,ください,います|Dilarang merokok di sini.
+私{わたし}は バンドンに 住{す}んで （　）。|います,あります,ください,みます|Saya tinggal di Bandung.
+兄{あに}は 銀行{ぎんこう}で 働{はたら}いて （　）。|います,あります,いけません,ほしいです|Kakak saya bekerja di bank.`],
+["Menyambung kegiatan","〜て、〜て, 〜てから","浴びます 洗います 払います 薬 顔 病院",`朝{あさ} （　）、ご飯{はん}を 食{た}べます。|起{お}きて,起{お}きます,起{お}きる,起{お}きた|Pagi saya bangun, lalu makan.
+手{て}を 洗{あら}って（　）、食{た}べます。|から,まで,より,のに|Saya makan setelah mencuci tangan.
+この 部屋{へや}は 広{ひろ}（　）、明{あか}るいです。|くて,いで,で,いと|Kamar ini luas dan terang.
+リナさんは 親切{しんせつ}（　）、元気{げんき}です。|で,くて,に,な|Rina ramah dan bersemangat.`],
+["Bentuk ない","〜ないで ください, 〜なければ","忘れます 覚えます 調べます 宿題 財布 漢字",`ここに 車{くるま}を （　） ください。|止{と}めないで,止{と}めなくて,止{と}めないて,止{と}めません|Tolong jangan parkir di sini.
+薬{くすり}を 飲{の}まなければ （　）。|なりません,いいです,ください,います|Harus minum obat.
+明日{あした}は 来{こ}なくても （　）。|いいです,なりません,いけません,ください|Besok tidak datang juga tidak apa-apa.
+宿題{しゅくだい}を （　）で ください。|忘{わす}れない,忘{わす}れなく,忘{わす}れ,忘{わす}れません|Tolong jangan lupa PR.`],
+["Kemampuan dan hobi","辞書形 + ことが できます","歌います 踊ります 運びます 選びます 趣味 絵",`私{わたし}は 漢字{かんじ}を （　） ことが できます。|読{よ}む,読{よ}み,読{よ}んで,読{よ}みます|Saya bisa membaca kanji.
+趣味{しゅみ}は 絵{え}を （　） ことです。|かく,かき,かいて,かきます|Hobi saya menggambar.
+寝{ね}る （　）に、本{ほん}を 読{よ}みます。|前{まえ},後{あと},中{なか},上{うえ}|Sebelum tidur saya membaca buku.
+ピアノを 弾{ひ}く こと（　） できます。|が,を,に,で|Saya bisa bermain piano.`],
+["Pengalaman","〜たことが あります, 〜たり","登ります 泊まります 富士山 京都 旅行 写真",`富士山{ふじさん}に （　） ことが あります。|登{のぼ}った,登{のぼ}る,登{のぼ}り,登{のぼ}って|Saya pernah mendaki Gunung Fuji.
+日曜日{にちようび}は 掃除{そうじ}したり、洗濯{せんたく}したり（　）。|します,です,あります,います|Hari Minggu saya bersih-bersih, mencuci, dan sebagainya.
+寒{さむ}く （　）。|なりました,しました,ありました,いました|Cuacanya menjadi dingin.
+京都{きょうと}の ホテルに （　） ことが ありますか。|泊{と}まった,泊{と}まって,泊{と}まり,泊{と}まります|Pernah menginap di hotel di Kyoto?`],
+["Bahasa santai","普通形","思います 言います 友達 町 国 今日",`明日{あした} （　）？（santai: mau pergi?）|行{い}く,行{い}き,行{い}って,行{い}けます|Besok pergi?
+ううん、（　）。|行{い}かない,行{い}きない,行{い}くない,行{い}ってない|Tidak, nggak pergi.
+昨日{きのう}は 暇{ひま}（　）。|だった,かった,でした,じゃ|Kemarin aku senggang.
+この ケーキ、（　）ね。|おいしい,おいしいだ,おいしな,おいしいな|Kue ini enak, ya.`],
+["Pendapat dan kutipan","〜と 思います","天気 物 大切 雨 風 空",`明日{あした}は 雨{あめ}（　） と 思{おも}います。|だ,な,の,で|Saya rasa besok hujan.
+日本{にほん}は 便利{べんり}だ（　） 思{おも}います。|と,を,に,が|Menurut saya Jepang itu praktis.
+先生{せんせい}は「休{やす}みです」（　） 言{い}いました。|と,を,に,で|Guru berkata, "Libur."
+彼{かれ}は たぶん （　） と 思{おも}います。|来{こ}ない,来{き}ません,来{き}ない,来{こ}ません|Saya rasa dia mungkin tidak datang.`],
+["Menerangkan kata benda","klausa + 名詞","帽子 眼鏡 靴 人 色 料理",`これは 母{はは}が （　） ケーキです。|作{つく}った,作{つく}りました,作{つく}って,作{つく}り|Ini kue buatan ibu.
+眼鏡{めがね}を （　） 人{ひと}は 兄{あに}です。|かけて いる,かけて,かけます,かけ|Orang yang berkacamata itu kakak saya.
+私{わたし}（　） 住{す}んで いる 町{まち}は 静{しず}かです。|が,を,へ,で|Kota tempat saya tinggal tenang.
+買{か}い物{もの}に 行{い}く 時間{じかん}（　） ありません。|が,で,へ,と|Saya tidak punya waktu untuk belanja.`],
+["Ketika dan jika","〜とき, 〜と","道 信号 渡ります 回ります 引きます 押します",`この ボタンを 押{お}す（　）、水{みず}が 出{で}ます。|と,を,に,で|Kalau tombol ini ditekan, air keluar.
+道{みち}を （　）とき、車{くるま}に 気{き}を つけます。|渡{わた}る,渡{わた}り,渡{わた}って,渡{わた}ります|Saat menyeberang, hati-hati dengan mobil.
+子供{こども}の （　）、バリに 住{す}んで いました。|とき,と,から,まで|Waktu kecil saya tinggal di Bali.
+まっすぐ 行{い}くと、駅{えき}が （　）。|あります,います,です,します|Kalau lurus, ada stasiun.`],
+["Memberi dan menerima bantuan","くれます・〜て もらいます","手伝います 誕生日 花 母 姉 妹",`友達{ともだち}は 私{わたし}に 本{ほん}を （　）。|くれました,あげました,もらいました,貸{か}りました|Teman memberi saya buku.
+私{わたし}は 母{はは}に 時計{とけい}を （　）。|もらいました,くれました,くださいました,くれます|Saya mendapat jam dari ibu.
+兄{あに}に 宿題{しゅくだい}を 手伝{てつだ}って （　）。|もらいました,くれました,ありました,いました|Saya dibantu kakak mengerjakan PR.
+姉{あね}が 駅{えき}まで 送{おく}って （　）。|くれました,もらいました,ありました,いました|Kakak mengantar saya sampai stasiun.`],
+["Kalau dan walaupun","〜たら, 〜ても","天気 晴れ 雪 休み 勉強 来月",`雨{あめ}が （　）、行{い}きません。|降{ふ}ったら,降{ふ}っても,降{ふ}るたら,降{ふ}りたら|Kalau hujan, saya tidak pergi.
+雨{あめ}が （　）、行{い}きます。|降{ふ}っても,降{ふ}ったら,降{ふ}ると,降{ふ}るでも|Walaupun hujan, saya tetap pergi.
+お金{かね}が （　）、日本{にほん}へ 行{い}きたいです。|あったら,あっても,あるたら,ありたら|Kalau punya uang, saya ingin ke Jepang.
+いくら 考{かんが}え（　）、わかりません。|ても,たら,ると,てから|Dipikir bagaimanapun, saya tidak paham.`]
+      ];
+
+      const READINGS = [{"title": "リナさんの 自己紹介{じこしょうかい}", "s": [["はじめまして。私{わたし}は リナです。", "Perkenalkan. Saya Rina."], ["インドネシアから 来{き}ました。", "Saya datang dari Indonesia."], ["大学{だいがく}の 学生{がくせい}です。", "Saya mahasiswa."], ["専門{せんもん}は 日本語{にほんご}です。", "Jurusan saya bahasa Jepang."], ["どうぞ よろしく お願{ねが}いします。", "Senang berkenalan dengan Anda."]], "quiz": [{"q": "リナさんは どこから 来{き}ましたか。", "qid": "Rina datang dari mana?", "ref": 1, "opts": [["インドネシア", "Indonesia"], ["日本{にほん}", "Jepang"], ["中国{ちゅうごく}", "Tiongkok"], ["タイ", "Thailand"]]}, {"q": "リナさんの 仕事{しごと}は 何{なん}ですか。", "qid": "Apa pekerjaan Rina?", "ref": 2, "opts": [["学生{がくせい}", "Mahasiswa"], ["先生{せんせい}", "Guru"], ["医者{いしゃ}", "Dokter"], ["会社員{かいしゃいん}", "Pegawai"]]}, {"q": "専門{せんもん}は 何{なん}ですか。", "qid": "Apa jurusannya?", "ref": 3, "opts": [["日本語{にほんご}", "Bahasa Jepang"], ["英語{えいご}", "Bahasa Inggris"], ["料理{りょうり}", "Memasak"], ["音楽{おんがく}", "Musik"]]}]}, {"title": "私{わたし}の かばん", "s": [["これは 私{わたし}の かばんです。", "Ini tas saya."], ["かばんの 色{いろ}は 黒{くろ}です。", "Warna tasnya hitam."], ["中{なか}に 日本語{にほんご}の 辞書{じしょ}が あります。", "Di dalamnya ada kamus bahasa Jepang."], ["それから、赤{あか}い 傘{かさ}も あります。", "Lalu ada juga payung merah."], ["この 傘{かさ}は 母{はは}のです。", "Payung ini milik ibu."]], "quiz": [{"q": "かばんは 何色{なにいろ}ですか。", "qid": "Tasnya warna apa?", "ref": 1, "opts": [["黒{くろ}", "Hitam"], ["赤{あか}", "Merah"], ["白{しろ}", "Putih"], ["青{あお}", "Biru"]]}, {"q": "辞書{じしょ}は 何{なん}の 辞書{じしょ}ですか。", "qid": "Itu kamus apa?", "ref": 2, "opts": [["日本語{にほんご}", "Bahasa Jepang"], ["英語{えいご}", "Bahasa Inggris"], ["漢字{かんじ}", "Kanji"], ["中国語{ちゅうごくご}", "Bahasa Mandarin"]]}, {"q": "傘{かさ}は だれのですか。", "qid": "Payung itu milik siapa?", "ref": 4, "opts": [["お母{かあ}さん", "Ibu"], ["リナさん", "Rina"], ["お父{とう}さん", "Ayah"], ["先生{せんせい}", "Guru"]]}]}, {"title": "日本語学校{にほんごがっこう}の 案内{あんない}", "s": [["ここは 日本語学校{にほんごがっこう}です。", "Ini sekolah bahasa Jepang."], ["受付{うけつけ}は 1階{いっかい}です。", "Resepsionis ada di lantai 1."], ["教室{きょうしつ}は 2階{にかい}と 3階{さんがい}です。", "Ruang kelas ada di lantai 2 dan 3."], ["食堂{しょくどう}は 地下{ちか}に あります。", "Kantin ada di lantai bawah tanah."], ["お手洗{てあら}いは 受付{うけつけ}の 隣{となり}です。", "Toilet ada di sebelah resepsionis."]], "quiz": [{"q": "受付{うけつけ}は 何階{なんがい}ですか。", "qid": "Resepsionis di lantai berapa?", "ref": 1, "opts": [["1階{いっかい}", "Lantai 1"], ["2階{にかい}", "Lantai 2"], ["3階{さんがい}", "Lantai 3"], ["地下{ちか}", "Basement"]]}, {"q": "食堂{しょくどう}は どこですか。", "qid": "Di mana kantinnya?", "ref": 3, "opts": [["地下{ちか}", "Basement"], ["1階{いっかい}", "Lantai 1"], ["2階{にかい}", "Lantai 2"], ["3階{さんがい}", "Lantai 3"]]}, {"q": "お手洗{てあら}いは どこですか。", "qid": "Di mana toiletnya?", "ref": 4, "opts": [["受付{うけつけ}の 隣{となり}", "Sebelah resepsionis"], ["教室{きょうしつ}の 中{なか}", "Di dalam kelas"], ["食堂{しょくどう}の 前{まえ}", "Depan kantin"], ["3階{さんがい}", "Lantai 3"]]}]}, {"title": "私{わたし}の 一日{いちにち}", "s": [["私{わたし}は 毎朝{まいあさ} 6時{ろくじ}に 起{お}きます。", "Saya bangun jam 6 setiap pagi."], ["会社{かいしゃ}は 9時{くじ}から 5時{ごじ}までです。", "Jam kantor dari jam 9 sampai jam 5."], ["昼休{ひるやす}みは 12時{じゅうにじ}からです。", "Istirahat siang mulai jam 12."], ["夜{よる}は 11時{じゅういちじ}に 寝{ね}ます。", "Malam saya tidur jam 11."], ["土曜日{どようび}と 日曜日{にちようび}は 働{はたら}きません。", "Sabtu dan Minggu saya tidak bekerja."]], "quiz": [{"q": "何時{なんじ}に 起{お}きますか。", "qid": "Bangun jam berapa?", "ref": 0, "opts": [["6時{ろくじ}", "Jam 6"], ["9時{くじ}", "Jam 9"], ["11時{じゅういちじ}", "Jam 11"], ["5時{ごじ}", "Jam 5"]]}, {"q": "昼休{ひるやす}みは 何時{なんじ}からですか。", "qid": "Istirahat siang mulai jam berapa?", "ref": 2, "opts": [["12時{じゅうにじ}", "Jam 12"], ["1時{いちじ}", "Jam 1"], ["11時{じゅういちじ}", "Jam 11"], ["9時{くじ}", "Jam 9"]]}, {"q": "休{やす}みの 日{ひ}は いつですか。", "qid": "Kapan hari liburnya?", "ref": 4, "opts": [["土曜日{どようび}と 日曜日{にちようび}", "Sabtu dan Minggu"], ["日曜日{にちようび}だけ", "Hanya Minggu"], ["月曜日{げつようび}", "Senin"], ["金曜日{きんようび}", "Jumat"]]}]}, {"title": "京都旅行{きょうとりょこう}", "s": [["先週{せんしゅう}の 土曜日{どようび}、京都{きょうと}へ 行{い}きました。", "Sabtu minggu lalu saya pergi ke Kyoto."], ["友達{ともだち}の ユキさんと 行{い}きました。", "Saya pergi bersama teman saya, Yuki."], ["東京{とうきょう}から 新幹線{しんかんせん}で 行{い}きました。", "Kami berangkat dari Tokyo naik shinkansen."], ["京都{きょうと}で お寺{てら}を 見{み}ました。", "Di Kyoto kami melihat kuil."], ["夜{よる} 10時{じゅうじ}に うちへ 帰{かえ}りました。", "Jam 10 malam saya pulang ke rumah."]], "quiz": [{"q": "だれと 京都{きょうと}へ 行{い}きましたか。", "qid": "Pergi ke Kyoto bersama siapa?", "ref": 1, "opts": [["友達{ともだち}", "Teman"], ["家族{かぞく}", "Keluarga"], ["先生{せんせい}", "Guru"], ["一人{ひとり}で", "Sendirian"]]}, {"q": "何{なに}で 行{い}きましたか。", "qid": "Naik apa?", "ref": 2, "opts": [["新幹線{しんかんせん}", "Shinkansen"], ["飛行機{ひこうき}", "Pesawat"], ["バス", "Bus"], ["車{くるま}", "Mobil"]]}, {"q": "何時{なんじ}に 帰{かえ}りましたか。", "qid": "Pulang jam berapa?", "ref": 4, "opts": [["10時{じゅうじ}", "Jam 10 malam"], ["8時{はちじ}", "Jam 8"], ["9時{くじ}", "Jam 9"], ["11時{じゅういちじ}", "Jam 11"]]}]}, {"title": "日曜日{にちようび}", "s": [["日曜日{にちようび}の 朝{あさ}、パンを 食{た}べて コーヒーを 飲{の}みました。", "Minggu pagi saya makan roti dan minum kopi."], ["それから、図書館{としょかん}で 本{ほん}を 読{よ}みました。", "Setelah itu saya membaca buku di perpustakaan."], ["午後{ごご}は 友達{ともだち}に 会{あ}いました。", "Siang harinya saya bertemu teman."], ["一緒{いっしょ}に 映画{えいが}を 見{み}ました。", "Kami menonton film bersama."], ["とても 面白{おもしろ}かったです。", "Filmnya sangat menarik."]], "quiz": [{"q": "朝{あさ}、何{なに}を 飲{の}みましたか。", "qid": "Pagi minum apa?", "ref": 0, "opts": [["コーヒー", "Kopi"], ["お茶{ちゃ}", "Teh"], ["牛乳{ぎゅうにゅう}", "Susu"], ["水{みず}", "Air"]]}, {"q": "どこで 本{ほん}を 読{よ}みましたか。", "qid": "Membaca buku di mana?", "ref": 1, "opts": [["図書館{としょかん}", "Perpustakaan"], ["うち", "Rumah"], ["公園{こうえん}", "Taman"], ["学校{がっこう}", "Sekolah"]]}, {"q": "午後{ごご}、友達{ともだち}と 何{なに}を しましたか。", "qid": "Siang itu melakukan apa bersama teman?", "ref": 3, "opts": [["映画{えいが}を 見{み}ました", "Menonton film"], ["テニスを しました", "Main tenis"], ["料理{りょうり}を しました", "Memasak"], ["買{か}い物{もの}しました", "Belanja"]]}]}, {"title": "母{はは}の 誕生日{たんじょうび}", "s": [["昨日{きのう}は 母{はは}の 誕生日{たんじょうび}でした。", "Kemarin ulang tahun ibu."], ["私{わたし}は 母{はは}に 花{はな}を あげました。", "Saya memberi ibu bunga."], ["父{ちち}は かばんを あげました。", "Ayah memberi tas."], ["弟{おとうと}は 手紙{てがみ}を 書{か}きました。", "Adik laki-laki menulis surat."], ["母{はは}は「ありがとう」と 言{い}いました。", "Ibu berkata, \"Terima kasih.\""]], "quiz": [{"q": "昨日{きのう}は 何{なん}の 日{ひ}でしたか。", "qid": "Kemarin hari apa?", "ref": 0, "opts": [["お母{かあ}さんの 誕生日{たんじょうび}", "Ulang tahun ibu"], ["お父{とう}さんの 誕生日{たんじょうび}", "Ulang tahun ayah"], ["弟{おとうと}の 誕生日{たんじょうび}", "Ulang tahun adik"], ["休{やす}みの 日{ひ}", "Hari libur"]]}, {"q": "「私{わたし}」は 何{なに}を あげましたか。", "qid": "\"Saya\" memberi apa?", "ref": 1, "opts": [["花{はな}", "Bunga"], ["かばん", "Tas"], ["手紙{てがみ}", "Surat"], ["ケーキ", "Kue"]]}, {"q": "だれが 手紙{てがみ}を 書{か}きましたか。", "qid": "Siapa yang menulis surat?", "ref": 3, "opts": [["弟{おとうと}", "Adik"], ["父{ちち}", "Ayah"], ["私{わたし}", "Saya"], ["母{はは}", "Ibu"]]}]}, {"title": "私{わたし}の 町{まち}", "s": [["私{わたし}の 町{まち}は バンドンです。", "Kota saya Bandung."], ["バンドンは 大{おお}きくて にぎやかな 町{まち}です。", "Bandung kota yang besar dan ramai."], ["山{やま}が 近{ちか}いですから、涼{すず}しいです。", "Karena dekat gunung, udaranya sejuk."], ["食{た}べ物{もの}は おいしくて 安{やす}いです。", "Makanannya enak dan murah."], ["でも、道{みち}は いつも 込{こ}んで います。", "Tetapi jalannya selalu macet."]], "quiz": [{"q": "バンドンは どんな 町{まち}ですか。", "qid": "Bandung kota seperti apa?", "ref": 1, "opts": [["大{おお}きくて にぎやか", "Besar dan ramai"], ["小{ちい}さくて 静{しず}か", "Kecil dan tenang"], ["古{ふる}くて 静{しず}か", "Tua dan tenang"], ["小{ちい}さくて きれい", "Kecil dan indah"]]}, {"q": "どうして 涼{すず}しいですか。", "qid": "Mengapa sejuk?", "ref": 2, "opts": [["山{やま}が 近{ちか}いから", "Karena dekat gunung"], ["海{うみ}が 近{ちか}いから", "Karena dekat laut"], ["雨{あめ}が 多{おお}いから", "Karena banyak hujan"], ["冬{ふゆ}だから", "Karena musim dingin"]]}, {"q": "町{まち}の 問題{もんだい}は 何{なん}ですか。", "qid": "Apa masalah kotanya?", "ref": 4, "opts": [["道{みち}が 込{こ}んで いる", "Jalan macet"], ["食{た}べ物{もの}が 高{たか}い", "Makanan mahal"], ["暑{あつ}い", "Panas"], ["静{しず}かすぎる", "Terlalu sepi"]]}]}, {"title": "好{す}きな こと", "s": [["私{わたし}は 音楽{おんがく}が 大好{だいす}きです。", "Saya sangat suka musik."], ["ギターが 少{すこ}し できます。", "Saya bisa sedikit bermain gitar."], ["でも、歌{うた}は 下手{へた}です。", "Tetapi saya tidak pandai bernyanyi."], ["姉{あね}は 歌{うた}が 上手{じょうず}です。", "Kakak perempuan saya pandai bernyanyi."], ["ですから、よく 一緒{いっしょ}に 練習{れんしゅう}します。", "Karena itu kami sering berlatih bersama."]], "quiz": [{"q": "何{なに}が 大好{だいす}きですか。", "qid": "Sangat suka apa?", "ref": 0, "opts": [["音楽{おんがく}", "Musik"], ["映画{えいが}", "Film"], ["料理{りょうり}", "Memasak"], ["スポーツ", "Olahraga"]]}, {"q": "何{なに}が 下手{へた}ですか。", "qid": "Kurang pandai apa?", "ref": 2, "opts": [["歌{うた}", "Bernyanyi"], ["ギター", "Gitar"], ["料理{りょうり}", "Memasak"], ["絵{え}", "Menggambar"]]}, {"q": "歌{うた}が 上手{じょうず}な 人{ひと}は だれですか。", "qid": "Siapa yang pandai bernyanyi?", "ref": 3, "opts": [["お姉{ねえ}さん", "Kakak perempuan"], ["「私{わたし}」", "Saya"], ["お母{かあ}さん", "Ibu"], ["先生{せんせい}", "Guru"]]}]}, {"title": "私{わたし}の 部屋{へや}", "s": [["私{わたし}の 部屋{へや}に 机{つくえ}と ベッドが あります。", "Di kamar saya ada meja dan tempat tidur."], ["机{つくえ}の 上{うえ}に パソコンが あります。", "Di atas meja ada komputer."], ["ベッドの 下{した}に 箱{はこ}が あります。", "Di bawah tempat tidur ada kotak."], ["窓{まど}の 近{ちか}くに 猫{ねこ}が います。", "Di dekat jendela ada kucing."], ["猫{ねこ}の 名前{なまえ}は モモです。", "Nama kucingnya Momo."]], "quiz": [{"q": "パソコンは どこに ありますか。", "qid": "Di mana komputernya?", "ref": 1, "opts": [["机{つくえ}の 上{うえ}", "Di atas meja"], ["ベッドの 上{うえ}", "Di atas tempat tidur"], ["箱{はこ}の 中{なか}", "Di dalam kotak"], ["机{つくえ}の 下{した}", "Di bawah meja"]]}, {"q": "ベッドの 下{した}に 何{なに}が ありますか。", "qid": "Ada apa di bawah tempat tidur?", "ref": 2, "opts": [["箱{はこ}", "Kotak"], ["猫{ねこ}", "Kucing"], ["かばん", "Tas"], ["本{ほん}", "Buku"]]}, {"q": "モモは 何{なん}ですか。", "qid": "Momo itu apa?", "ref": 4, "opts": [["猫{ねこ}", "Kucing"], ["犬{いぬ}", "Anjing"], ["人{ひと}", "Orang"], ["箱{はこ}", "Kotak"]]}]}, {"title": "スーパーで 買{か}い物{もの}", "s": [["今日{きょう}、スーパーへ 行{い}きました。", "Hari ini saya pergi ke supermarket."], ["りんごを 五{いつ}つと 卵{たまご}を 十{とお} 買{か}いました。", "Saya membeli 5 apel dan 10 telur."], ["牛乳{ぎゅうにゅう}も 2本{にほん} 買{か}いました。", "Saya juga membeli 2 botol susu."], ["全部{ぜんぶ}で 900円{きゅうひゃくえん}でした。", "Totalnya 900 yen."], ["うちから スーパーまで 10分{じゅっぷん}ぐらいです。", "Dari rumah ke supermarket kira-kira 10 menit."]], "quiz": [{"q": "りんごを いくつ 買{か}いましたか。", "qid": "Membeli berapa apel?", "ref": 1, "opts": [["五{いつ}つ", "5 buah"], ["二{ふた}つ", "2 buah"], ["十{とお}", "10 buah"], ["四{よっ}つ", "4 buah"]]}, {"q": "全部{ぜんぶ}で いくらでしたか。", "qid": "Totalnya berapa?", "ref": 3, "opts": [["900円{きゅうひゃくえん}", "900 yen"], ["500円{ごひゃくえん}", "500 yen"], ["1000円{せんえん}", "1000 yen"], ["800円{はっぴゃくえん}", "800 yen"]]}, {"q": "スーパーまで どのぐらいですか。", "qid": "Berapa lama ke supermarket?", "ref": 4, "opts": [["10分{じゅっぷん}ぐらい", "Sekitar 10 menit"], ["5分{ごふん}ぐらい", "Sekitar 5 menit"], ["30分{さんじゅっぷん}ぐらい", "Sekitar 30 menit"], ["1時間{いちじかん}ぐらい", "Sekitar 1 jam"]]}]}, {"title": "夏休{なつやす}みの 旅行{りょこう}", "s": [["夏休{なつやす}みに 沖縄{おきなわ}へ 行{い}きました。", "Saat libur musim panas saya pergi ke Okinawa."], ["沖縄{おきなわ}は 東京{とうきょう}より 暑{あつ}かったです。", "Okinawa lebih panas daripada Tokyo."], ["海{うみ}は とても きれいでした。", "Lautnya sangat indah."], ["食{た}べ物{もの}の 中{なか}で、魚{さかな}が いちばん おいしかったです。", "Di antara makanannya, ikan yang paling enak."], ["また 行{い}きたいです。", "Saya ingin pergi lagi."]], "quiz": [{"q": "どこへ 行{い}きましたか。", "qid": "Pergi ke mana?", "ref": 0, "opts": [["沖縄{おきなわ}", "Okinawa"], ["北海道{ほっかいどう}", "Hokkaido"], ["京都{きょうと}", "Kyoto"], ["大阪{おおさか}", "Osaka"]]}, {"q": "どちらが 暑{あつ}かったですか。", "qid": "Mana yang lebih panas?", "ref": 1, "opts": [["沖縄{おきなわ}", "Okinawa"], ["東京{とうきょう}", "Tokyo"], ["同{おな}じ", "Sama"], ["京都{きょうと}", "Kyoto"]]}, {"q": "いちばん おいしかった 物{もの}は 何{なん}ですか。", "qid": "Apa yang paling enak?", "ref": 3, "opts": [["魚{さかな}", "Ikan"], ["肉{にく}", "Daging"], ["果物{くだもの}", "Buah"], ["野菜{やさい}", "Sayur"]]}]}, {"title": "週末{しゅうまつ}の 予定{よてい}", "s": [["今週{こんしゅう}は とても 忙{いそが}しかったです。", "Minggu ini saya sangat sibuk."], ["週末{しゅうまつ}は 海{うみ}へ 遊{あそ}びに 行{い}きたいです。", "Akhir pekan ini saya ingin pergi bermain ke laut."], ["海{うみ}で 泳{およ}いだ あとで、魚{さかな}を 食{た}べます。", "Setelah berenang di laut, saya akan makan ikan."], ["それから、新{あたら}しい カメラが 欲{ほ}しいですから、店{みせ}へ 行{い}きます。", "Lalu, karena ingin kamera baru, saya akan ke toko."]], "quiz": [{"q": "今週{こんしゅう}は どうでしたか。", "qid": "Bagaimana minggu ini?", "ref": 0, "opts": [["忙{いそが}しかったです", "Sibuk"], ["暇{ひま}でした", "Senggang"], ["寒{さむ}かったです", "Dingin"], ["楽{たの}しかったです", "Menyenangkan"]]}, {"q": "週末{しゅうまつ}は どこへ 行{い}きたいですか。", "qid": "Akhir pekan ingin ke mana?", "ref": 1, "opts": [["海{うみ}", "Laut"], ["山{やま}", "Gunung"], ["京都{きょうと}", "Kyoto"], ["公園{こうえん}", "Taman"]]}, {"q": "何{なに}が 欲{ほ}しいですか。", "qid": "Ingin apa?", "ref": 3, "opts": [["カメラ", "Kamera"], ["車{くるま}", "Mobil"], ["靴{くつ}", "Sepatu"], ["時計{とけい}", "Jam"]]}]}, {"title": "教室{きょうしつ}で", "s": [["今{いま}、日本語{にほんご}の 授業{じゅぎょう}です。", "Sekarang pelajaran bahasa Jepang."], ["先生{せんせい}は 漢字{かんじ}を 書{か}いて います。", "Guru sedang menulis kanji."], ["外{そと}は 雨{あめ}が 降{ふ}って います。", "Di luar sedang hujan."], ["先生{せんせい}は「窓{まど}を 閉{し}めて ください」と 言{い}いました。", "Guru berkata, \"Tolong tutup jendelanya.\""], ["私{わたし}は すぐ 窓{まど}を 閉{し}めました。", "Saya langsung menutup jendela."]], "quiz": [{"q": "先生{せんせい}は 何{なに}を して いますか。", "qid": "Guru sedang apa?", "ref": 1, "opts": [["漢字{かんじ}を 書{か}いて います", "Menulis kanji"], ["本{ほん}を 読{よ}んで います", "Membaca buku"], ["テレビを 見{み}て います", "Menonton TV"], ["歌{うた}を 歌{うた}って います", "Bernyanyi"]]}, {"q": "天気{てんき}は どうですか。", "qid": "Bagaimana cuacanya?", "ref": 2, "opts": [["雨{あめ}です", "Hujan"], ["晴{は}れです", "Cerah"], ["雪{ゆき}です", "Bersalju"], ["曇{くも}りです", "Mendung"]]}, {"q": "「私{わたし}」は 何{なに}を しましたか。", "qid": "\"Saya\" melakukan apa?", "ref": 4, "opts": [["窓{まど}を 閉{し}めました", "Menutup jendela"], ["窓{まど}を 開{あ}けました", "Membuka jendela"], ["電気{でんき}を 消{け}しました", "Mematikan lampu"], ["漢字{かんじ}を 書{か}きました", "Menulis kanji"]]}]}, {"title": "図書館{としょかん}の ルール", "s": [["この 図書館{としょかん}は 朝{あさ} 9時{くじ}に 開{あ}きます。", "Perpustakaan ini buka jam 9 pagi."], ["本{ほん}は 2週間{にしゅうかん} 借{か}りる ことが できます。", "Buku bisa dipinjam selama 2 minggu."], ["図書館{としょかん}の 中{なか}で 水{みず}を 飲{の}んでも いいです。", "Di dalam perpustakaan boleh minum air."], ["しかし、食{た}べ物{もの}を 食{た}べては いけません。", "Tetapi tidak boleh makan."], ["写真{しゃしん}も 撮{と}らないで ください。", "Mohon juga jangan memotret."]], "quiz": [{"q": "本{ほん}は どのぐらい 借{か}りられますか。", "qid": "Berapa lama buku bisa dipinjam?", "ref": 1, "opts": [["2週間{にしゅうかん}", "2 minggu"], ["1週間{いっしゅうかん}", "1 minggu"], ["3日{みっか}", "3 hari"], ["1か月{いっかげつ}", "1 bulan"]]}, {"q": "して いい ことは 何{なん}ですか。", "qid": "Apa yang boleh dilakukan?", "ref": 2, "opts": [["水{みず}を 飲{の}む", "Minum air"], ["パンを 食{た}べる", "Makan roti"], ["写真{しゃしん}を 撮{と}る", "Memotret"], ["たばこを 吸{す}う", "Merokok"]]}, {"q": "図書館{としょかん}は 何時{なんじ}に 開{あ}きますか。", "qid": "Buka jam berapa?", "ref": 0, "opts": [["9時{くじ}", "Jam 9"], ["8時{はちじ}", "Jam 8"], ["10時{じゅうじ}", "Jam 10"], ["7時{しちじ}", "Jam 7"]]}]}, {"title": "朝{あさ}の 習慣{しゅうかん}", "s": [["私{わたし}は 朝{あさ} 起{お}きて、まず 水{みず}を 飲{の}みます。", "Pagi setelah bangun, pertama-tama saya minum air."], ["それから、30分{さんじゅっぷん} 走{はし}ります。", "Lalu saya berlari 30 menit."], ["走{はし}った あとで、シャワーを 浴{あ}びます。", "Sesudah berlari, saya mandi."], ["朝{あさ}ご飯{はん}を 食{た}べてから、薬{くすり}を 飲{の}みます。", "Setelah sarapan, saya minum obat."], ["8時{はちじ}に うちを 出{で}ます。", "Jam 8 saya keluar rumah."]], "quiz": [{"q": "起{お}きて、まず 何{なに}を しますか。", "qid": "Setelah bangun, apa yang pertama dilakukan?", "ref": 0, "opts": [["水{みず}を 飲{の}みます", "Minum air"], ["走{はし}ります", "Berlari"], ["シャワーを 浴{あ}びます", "Mandi"], ["ご飯{はん}を 食{た}べます", "Makan"]]}, {"q": "いつ シャワーを 浴{あ}びますか。", "qid": "Kapan mandi?", "ref": 2, "opts": [["走{はし}った あと", "Sesudah berlari"], ["走{はし}る 前{まえ}", "Sebelum berlari"], ["寝{ね}る 前{まえ}", "Sebelum tidur"], ["朝{あさ}ご飯{はん}の あと", "Sesudah sarapan"]]}, {"q": "薬{くすり}は いつ 飲{の}みますか。", "qid": "Kapan minum obat?", "ref": 3, "opts": [["朝{あさ}ご飯{はん}の あと", "Sesudah sarapan"], ["朝{あさ}ご飯{はん}の 前{まえ}", "Sebelum sarapan"], ["昼{ひる}", "Siang"], ["夜{よる}", "Malam"]]}]}, {"title": "テストの 前{まえ}", "s": [["来週{らいしゅう}の 月曜日{げつようび}に 漢字{かんじ}の テストが あります。", "Senin minggu depan ada ujian kanji."], ["50{ごじゅう}の 漢字{かんじ}を 覚{おぼ}えなければ なりません。", "Saya harus menghafal 50 kanji."], ["ですから、今週{こんしゅう}は 遊{あそ}びに 行{い}きません。", "Karena itu minggu ini saya tidak pergi bermain."], ["先生{せんせい}は「辞書{じしょ}を 忘{わす}れないで ください」と 言{い}いました。", "Guru berkata, \"Jangan lupa bawa kamus.\""], ["でも、テストの とき、辞書{じしょ}を 見{み}ては いけません。", "Tetapi saat ujian, kamus tidak boleh dilihat."]], "quiz": [{"q": "テストは いつですか。", "qid": "Kapan ujiannya?", "ref": 0, "opts": [["来週{らいしゅう}の 月曜日{げつようび}", "Senin depan"], ["今週{こんしゅう}の 月曜日{げつようび}", "Senin ini"], ["明日{あした}", "Besok"], ["来月{らいげつ}", "Bulan depan"]]}, {"q": "漢字{かんじ}を いくつ 覚{おぼ}えますか。", "qid": "Berapa kanji yang dihafal?", "ref": 1, "opts": [["50{ごじゅう}", "50"], ["15{じゅうご}", "15"], ["100{ひゃく}", "100"], ["5{ご}", "5"]]}, {"q": "テストの とき、何{なに}を しては いけませんか。", "qid": "Saat ujian, apa yang dilarang?", "ref": 4, "opts": [["辞書{じしょ}を 見{み}る", "Melihat kamus"], ["名前{なまえ}を 書{か}く", "Menulis nama"], ["水{みず}を 飲{の}む", "Minum air"], ["ペンを 使{つか}う", "Memakai pulpen"]]}]}, {"title": "私{わたし}の 趣味{しゅみ}", "s": [["私{わたし}の 趣味{しゅみ}は 料理{りょうり}を する ことです。", "Hobi saya memasak."], ["インドネシア料理{りょうり}は もちろん、日本料理{にほんりょうり}も 作{つく}る ことが できます。", "Selain masakan Indonesia, saya juga bisa memasak masakan Jepang."], ["寝{ね}る 前{まえ}に、よく 料理{りょうり}の 本{ほん}を 読{よ}みます。", "Sebelum tidur saya sering membaca buku resep."], ["将来{しょうらい}、小{ちい}さい 店{みせ}を 持{も}ちたいです。", "Kelak saya ingin punya toko kecil."]], "quiz": [{"q": "趣味{しゅみ}は 何{なん}ですか。", "qid": "Apa hobinya?", "ref": 0, "opts": [["料理{りょうり}", "Memasak"], ["読書{どくしょ}", "Membaca"], ["旅行{りょこう}", "Jalan-jalan"], ["歌{うた}", "Bernyanyi"]]}, {"q": "寝{ね}る 前{まえ}に 何{なに}を しますか。", "qid": "Apa yang dilakukan sebelum tidur?", "ref": 2, "opts": [["本{ほん}を 読{よ}みます", "Membaca buku"], ["料理{りょうり}します", "Memasak"], ["テレビを 見{み}ます", "Menonton TV"], ["走{はし}ります", "Berlari"]]}, {"q": "将来{しょうらい}、何{なに}を したいですか。", "qid": "Kelak ingin apa?", "ref": 3, "opts": [["店{みせ}を 持{も}ちたい", "Ingin punya toko"], ["先生{せんせい}に なりたい", "Ingin jadi guru"], ["日本{にほん}に 住{す}みたい", "Ingin tinggal di Jepang"], ["本{ほん}を 書{か}きたい", "Ingin menulis buku"]]}]}, {"title": "日本{にほん}での 経験{けいけん}", "s": [["私{わたし}は 一度{いちど} 日本{にほん}へ 行{い}った ことが あります。", "Saya pernah sekali pergi ke Jepang."], ["富士山{ふじさん}に 登{のぼ}ったり、温泉{おんせん}に 入{はい}ったり しました。", "Saya antara lain mendaki Gunung Fuji dan berendam di pemandian air panas."], ["夜{よる}は 古{ふる}い 旅館{りょかん}に 泊{と}まりました。", "Malamnya saya menginap di penginapan tradisional tua."], ["でも、まだ 雪{ゆき}を 見{み}た ことが ありません。", "Tetapi saya belum pernah melihat salju."], ["次{つぎ}は 冬{ふゆ}に 行{い}きたいです。", "Lain kali saya ingin pergi saat musim dingin."]], "quiz": [{"q": "何回{なんかい} 日本{にほん}へ 行{い}きましたか。", "qid": "Berapa kali ke Jepang?", "ref": 0, "opts": [["1回{いっかい}", "1 kali"], ["2回{にかい}", "2 kali"], ["3回{さんかい}", "3 kali"], ["まだ ありません", "Belum pernah"]]}, {"q": "どこに 泊{と}まりましたか。", "qid": "Menginap di mana?", "ref": 2, "opts": [["旅館{りょかん}", "Penginapan tradisional"], ["ホテル", "Hotel"], ["友達{ともだち}の うち", "Rumah teman"], ["お寺{てら}", "Kuil"]]}, {"q": "まだ した ことが ない ことは 何{なん}ですか。", "qid": "Apa yang belum pernah dilakukan?", "ref": 3, "opts": [["雪{ゆき}を 見{み}る", "Melihat salju"], ["温泉{おんせん}に 入{はい}る", "Berendam"], ["富士山{ふじさん}に 登{のぼ}る", "Mendaki Fuji"], ["旅館{りょかん}に 泊{と}まる", "Menginap di ryokan"]]}]}, {"title": "友達{ともだち}との 会話{かいわ}", "s": [["「ケン、明日{あした} 暇{ひま}？」", "\"Ken, besok senggang?\""], ["「うん、暇{ひま}だよ。どうして？」", "\"Iya, senggang. Kenapa?\""], ["「一緒{いっしょ}に 祭{まつ}りに 行{い}かない？」", "\"Mau pergi ke festival bareng?\""], ["「いいね。何時{なんじ}に 会{あ}う？」", "\"Boleh. Ketemu jam berapa?\""], ["「6時{ろくじ}に 駅{えき}の 前{まえ}で。」", "\"Jam 6 di depan stasiun.\""]], "quiz": [{"q": "明日{あした}、どこへ 行{い}きますか。", "qid": "Besok pergi ke mana?", "ref": 2, "opts": [["祭{まつ}り", "Festival"], ["映画館{えいがかん}", "Bioskop"], ["図書館{としょかん}", "Perpustakaan"], ["海{うみ}", "Laut"]]}, {"q": "何時{なんじ}に 会{あ}いますか。", "qid": "Bertemu jam berapa?", "ref": 4, "opts": [["6時{ろくじ}", "Jam 6"], ["5時{ごじ}", "Jam 5"], ["7時{しちじ}", "Jam 7"], ["8時{はちじ}", "Jam 8"]]}, {"q": "どこで 会{あ}いますか。", "qid": "Bertemu di mana?", "ref": 4, "opts": [["駅{えき}の 前{まえ}", "Depan stasiun"], ["学校{がっこう}の 前{まえ}", "Depan sekolah"], ["ケンの うち", "Rumah Ken"], ["公園{こうえん}", "Taman"]]}]}, {"title": "天気{てんき}予報{よほう}", "s": [["テレビで 天気予報{てんきよほう}を 見{み}ました。", "Saya menonton ramalan cuaca di TV."], ["明日{あした}は 午後{ごご}から 雨{あめ}が 降{ふ}ると 言{い}って いました。", "Katanya besok akan hujan mulai siang."], ["風{かぜ}も 強{つよ}く なると 思{おも}います。", "Saya rasa anginnya juga akan kencang."], ["ですから、花見{はなみ}は 土曜日{どようび}では なく、日曜日{にちようび}に します。", "Karena itu acara melihat sakura bukan hari Sabtu, tetapi hari Minggu."], ["母{はは}も、その ほうが いいと 言{い}いました。", "Ibu juga bilang itu lebih baik."]], "quiz": [{"q": "明日{あした}の 天気{てんき}は どうなりますか。", "qid": "Bagaimana cuaca besok?", "ref": 1, "opts": [["午後{ごご}から 雨{あめ}", "Hujan mulai siang"], ["一日{いちにち} 晴{は}れ", "Cerah seharian"], ["朝{あさ}から 雨{あめ}", "Hujan sejak pagi"], ["雪{ゆき}", "Salju"]]}, {"q": "花見{はなみ}は いつ しますか。", "qid": "Kapan melihat sakura?", "ref": 3, "opts": [["日曜日{にちようび}", "Minggu"], ["土曜日{どようび}", "Sabtu"], ["明日{あした}の 朝{あさ}", "Besok pagi"], ["月曜日{げつようび}", "Senin"]]}, {"q": "お母{かあ}さんは どう 思{おも}いましたか。", "qid": "Apa pendapat ibu?", "ref": 4, "opts": [["日曜日{にちようび}の ほうが いい", "Lebih baik Minggu"], ["土曜日{どようび}の ほうが いい", "Lebih baik Sabtu"], ["行{い}かない ほうが いい", "Lebih baik tidak pergi"], ["雨{あめ}は 降{ふ}らない", "Tidak akan hujan"]]}]}, {"title": "家族{かぞく}の 写真{しゃしん}", "s": [["これは 去年{きょねん} 撮{と}った 家族{かぞく}の 写真{しゃしん}です。", "Ini foto keluarga yang diambil tahun lalu."], ["眼鏡{めがね}を かけて いる 人{ひと}が 父{ちち}です。", "Orang yang berkacamata adalah ayah."], ["赤{あか}い 服{ふく}を 着{き}て いる 人{ひと}が 母{はは}です。", "Orang yang berbaju merah adalah ibu."], ["父{ちち}の 隣{となり}に いる 背{せ}が 高{たか}い 人{ひと}は 兄{あに}です。", "Orang tinggi di sebelah ayah adalah kakak laki-laki."], ["私{わたし}が 持{も}って いる 花{はな}は 祖母{そぼ}に もらった ものです。", "Bunga yang saya pegang adalah pemberian nenek."]], "quiz": [{"q": "お父{とう}さんは どの 人{ひと}ですか。", "qid": "Ayah yang mana?", "ref": 1, "opts": [["眼鏡{めがね}を かけて いる 人{ひと}", "Yang berkacamata"], ["赤{あか}い 服{ふく}の 人{ひと}", "Yang berbaju merah"], ["帽子{ぼうし}の 人{ひと}", "Yang bertopi"], ["花{はな}を 持{も}って いる 人{ひと}", "Yang memegang bunga"]]}, {"q": "背{せ}が 高{たか}い 人{ひと}は だれですか。", "qid": "Siapa orang yang tinggi?", "ref": 3, "opts": [["お兄{にい}さん", "Kakak laki-laki"], ["お父{とう}さん", "Ayah"], ["弟{おとうと}", "Adik laki-laki"], ["おじいさん", "Kakek"]]}, {"q": "花{はな}は だれに もらいましたか。", "qid": "Bunga dari siapa?", "ref": 4, "opts": [["おばあさん", "Nenek"], ["お母{かあ}さん", "Ibu"], ["お兄{にい}さん", "Kakak"], ["友達{ともだち}", "Teman"]]}]}, {"title": "道{みち}の 案内{あんない}", "s": [["駅{えき}を 出{で}たら、この 道{みち}を まっすぐ 行{い}って ください。", "Setelah keluar stasiun, lurus saja di jalan ini."], ["二{ふた}つ目{め}の 信号{しんごう}を 右{みぎ}へ 曲{ま}がります。", "Belok kanan di lampu lalu lintas kedua."], ["橋{はし}を 渡{わた}ると、左{ひだり}に 白{しろ}い 建物{たてもの}が あります。", "Setelah menyeberangi jembatan, di kiri ada gedung putih."], ["そこが 郵便局{ゆうびんきょく}です。", "Itulah kantor pos."], ["道{みち}が わからない ときは、電話{でんわ}して ください。", "Kalau tidak tahu jalan, silakan telepon."]], "quiz": [{"q": "どの 信号{しんごう}を 曲{ま}がりますか。", "qid": "Belok di lampu yang mana?", "ref": 1, "opts": [["二{ふた}つ目{め}", "Kedua"], ["一{ひと}つ目{め}", "Pertama"], ["三{みっ}つ目{め}", "Ketiga"], ["四{よっ}つ目{め}", "Keempat"]]}, {"q": "郵便局{ゆうびんきょく}は どんな 建物{たてもの}ですか。", "qid": "Kantor pos gedungnya seperti apa?", "ref": 2, "opts": [["白{しろ}い", "Putih"], ["赤{あか}い", "Merah"], ["青{あお}い", "Biru"], ["黒{くろ}い", "Hitam"]]}, {"q": "道{みち}が わからない とき、どうしますか。", "qid": "Kalau tidak tahu jalan, bagaimana?", "ref": 4, "opts": [["電話{でんわ}します", "Menelepon"], ["手紙{てがみ}を 書{か}きます", "Menulis surat"], ["駅{えき}へ 帰{かえ}ります", "Kembali ke stasiun"], ["バスに 乗{の}ります", "Naik bus"]]}]}, {"title": "引{ひ}っ越{こ}し", "s": [["先週{せんしゅう}、新{あたら}しい アパートに 引{ひ}っ越{こ}しました。", "Minggu lalu saya pindah ke apartemen baru."], ["友達{ともだち}の サリさんが 手伝{てつだ}って くれました。", "Teman saya, Sari, membantu saya."], ["重{おも}い 荷物{にもつ}は 兄{あに}に 運{はこ}んで もらいました。", "Barang yang berat dibawakan oleh kakak."], ["母{はは}は 私{わたし}に 皿{さら}を くれました。", "Ibu memberi saya piring."], ["私{わたし}は みんなに 料理{りょうり}を 作{つく}って あげました。", "Saya memasakkan makanan untuk semuanya."]], "quiz": [{"q": "サリさんは 何{なに}を して くれましたか。", "qid": "Apa yang dilakukan Sari?", "ref": 1, "opts": [["手伝{てつだ}いました", "Membantu"], ["料理{りょうり}しました", "Memasak"], ["皿{さら}を くれました", "Memberi piring"], ["お金{かね}を 貸{か}しました", "Meminjamkan uang"]]}, {"q": "だれが 重{おも}い 荷物{にもつ}を 運{はこ}びましたか。", "qid": "Siapa yang membawa barang berat?", "ref": 2, "opts": [["お兄{にい}さん", "Kakak"], ["サリさん", "Sari"], ["お母{かあ}さん", "Ibu"], ["お父{とう}さん", "Ayah"]]}, {"q": "お母{かあ}さんは 何{なに}を くれましたか。", "qid": "Ibu memberi apa?", "ref": 3, "opts": [["皿{さら}", "Piring"], ["箸{はし}", "Sumpit"], ["花{はな}", "Bunga"], ["かばん", "Tas"]]}]}, {"title": "もし 休{やす}みが あったら", "s": [["今{いま}は 仕事{しごと}が 忙{いそが}しくて、旅行{りょこう}できません。", "Sekarang pekerjaan sibuk, jadi saya tidak bisa jalan-jalan."], ["もし 1か月{いっかげつ} 休{やす}みが あったら、北海道{ほっかいどう}へ 行{い}きたいです。", "Seandainya punya libur 1 bulan, saya ingin ke Hokkaido."], ["寒{さむ}くても、雪{ゆき}が 見{み}たいです。", "Walaupun dingin, saya ingin melihat salju."], ["お金{かね}が 足{た}りなかったら、アルバイトを します。", "Kalau uangnya kurang, saya akan kerja paruh waktu."], ["来年{らいねん}は きっと 行{い}きます。", "Tahun depan saya pasti pergi."]], "quiz": [{"q": "どうして 今{いま} 旅行{りょこう}できませんか。", "qid": "Mengapa sekarang tidak bisa jalan-jalan?", "ref": 0, "opts": [["仕事{しごと}が 忙{いそが}しいから", "Karena sibuk kerja"], ["病気{びょうき}だから", "Karena sakit"], ["寒{さむ}いから", "Karena dingin"], ["テストが あるから", "Karena ada ujian"]]}, {"q": "休{やす}みが あったら、どこへ 行{い}きたいですか。", "qid": "Kalau libur, ingin ke mana?", "ref": 1, "opts": [["北海道{ほっかいどう}", "Hokkaido"], ["沖縄{おきなわ}", "Okinawa"], ["京都{きょうと}", "Kyoto"], ["バリ", "Bali"]]}, {"q": "お金{かね}が 足{た}りなかったら、どうしますか。", "qid": "Kalau uang kurang, bagaimana?", "ref": 3, "opts": [["アルバイトを します", "Kerja paruh waktu"], ["行{い}きません", "Tidak pergi"], ["母{はは}に 借{か}ります", "Pinjam ibu"], ["車{くるま}を 売{う}ります", "Menjual mobil"]]}]}];
+
+      const lower = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+      const VOCAB_BANK = [];
+      function add(id, pos, jp, kana, meaning, exJp, exId) {
+        if (pos === "動詞" || pos === "い形容詞") {
+          // furigana untuk akar kata, dihitung dari bacaan kananya
+          let a = jp.length - 1, b = kana.length - 1;
+          while (a >= 0 && b >= 0 && jp[a] === kana[b]) { a--; b--; }
+          const k = jp.slice(0, a + 1), y = kana.slice(0, b + 1);
+          if (/^[一-龯]+$/.test(k)) {
+            const mark = (t) => t.replace(new RegExp(k + "(?![{一-龯])", "g"), k + "{" + y + "}");
+            jp = mark(jp);
+            exJp = mark(exJp);
+          }
+        }
+        VOCAB_BANK.push({ id, pos, jp, kana, meaning, exJp, exId });
+      }
+      const each = (m, pre) => m.split(" / ").map((x) => pre + lower(x)).join(" / ");
+      // kata kerja yang butuh kalimat khusus: [JP, ID] untuk tiap bentuk
+      const VERB_SPECIAL = {
+        "住みます": [["来年{らいねん}から 寮{りょう}に ", "Mulai tahun depan saya akan tinggal di asrama."], ["もう 寮{りょう}に ", "Saya tidak akan tinggal di asrama lagi."], ["去年{きょねん} 寮{りょう}に ", "Tahun lalu saya tinggal di asrama."], ["去年{きょねん}は 寮{りょう}に ", "Tahun lalu saya tidak tinggal di asrama."]],
+        "思います": [["いいと ", "Menurut saya itu bagus."], ["いいとは ", "Menurut saya itu tidak bagus."], ["いいと ", "Tadinya saya rasa itu bagus."], ["いいとは ", "Tadinya saya tidak merasa itu bagus."]]
+      };
+      VERB_BASES.forEach(function (b, i) {
+        const stem = (s) => s.replace(/ます$/, "");
+        const ex = VERB_EX[b[0]];
+        const who = ex[2] || "saya";
+        const forms = [["masu", "ます", "いつも ", (v) => `Saya biasanya ${v}.`, b[2]],
+          ["masen", "ません", "今日{きょう}は ", (v) => `Hari ini saya tidak ${v}.`, each(b[2], "Tidak ")],
+          ["mashita", "ました", "昨日{きのう} ", (v) => `Kemarin saya ${v}.`, each(b[2], "Sudah ")],
+          ["masendeshita", "ませんでした", "昨日{きのう}は ", (v) => `Kemarin saya tidak ${v}.`, each(b[2], "Kemarin tidak ")]];
+        forms.forEach(function (f, k) {
+          const sp = VERB_SPECIAL[b[0]];
+          let id = f[3](ex[1]);
+          if (ex[2]) id = id.replace(/saya (biasanya |tidak )?/i, (m, a) => `${who} ${a || ""}`).replace(/^Saya /, "Biasanya ").replace(/^pekerjaan saya biasanya/, "Biasanya pekerjaan saya");
+          add(`vb_${i}_${f[0]}`, "動詞", stem(b[0]) + f[1], stem(b[1]) + f[1], f[4],
+            `${sp ? sp[k][0] : f[2] + ex[0]}${stem(b[0])}${f[1]}。`, sp ? sp[k][1] : id);
+        });
+      });
+      const nounEx = {};
+      NOUN_EX.split("\n").forEach(function (l) { const p = l.split("|"); nounEx[p[0]] = p; });
+      NOUN_BASES.forEach(function (n, i) {
+        add(`nb_${i}_base`, "名詞", n[0], n[1], n[2], nounEx[n[0]][1], nounEx[n[0]][2]);
+      });
+      IADJ_BASES.forEach(function (a, i) {
+        const st = (s) => s.slice(0, -1);
+        const ex = IADJ_EX[a[0]];
+        const want = a[0] === "欲しい";
+        const idn = (t) => {
+          const out = want ? `Saya ${t === "tidak " ? "tidak " : ""}ingin mobil baru.` : `${ex[1]} ${t === "tidak " ? "tidak " : ""}${ex[2]}.`;
+          return t === "waktu itu " ? "Waktu itu, " + out.charAt(0).toLowerCase() + out.slice(1) : out;
+        };
+        add(`ia_${i}_base`, "い形容詞", a[0], a[1], a[2], `${ex[0]}${a[0]}です。`, idn(""));
+        add(`ia_${i}_neg`, "い形容詞", st(a[0]) + "くないです", st(a[1]) + "くないです", each(a[2], "Tidak "), `${ex[0]}${st(a[0])}くないです。`, idn("tidak "));
+        add(`ia_${i}_past`, "い形容詞", st(a[0]) + "かったです", st(a[1]) + "かったです", a[2] + " (waktu itu)", `${ex[0]}${st(a[0])}かったです。`, idn("waktu itu "));
+      });
+      const NA_NEG = {"静か":"Kota ini tidak tenang.","好き":"Saya tidak suka kucing.","嫌い":"Adik saya tidak membenci sayur.","上手":"Kakak tidak pandai bernyanyi.","下手":"Saya tidak payah bermain tenis.","元気":"Nenek saya sedang tidak sehat.","暇":"Besok saya tidak senggang.","有名":"Kuil ini tidak terkenal.","親切":"Pak Yamada tidak ramah.","便利":"Minimarket itu tidak praktis.","大切":"Keluarga itu tidak penting.","賑やか":"Depan stasiun tidak ramai.","大丈夫":"Air ini tidak aman diminum.","大変":"Pekerjaan ini tidak berat.","残念":"Walaupun hujan, tidak mengecewakan.","心配":"Saya tidak khawatir soal ujian.","必要":"Paspor tidak diperlukan.","特別":"Hari ini tidak istimewa.","十分":"Waktunya tidak cukup."};
+      const naEx = {};
+      AADJ_EX.split("\n").forEach(function (l) { const p = l.split("|"); naEx[p[0]] = p; });
+      AADJ_BASES.forEach(function (a, i) {
+        const ex = naEx[a[0]];
+        add(`aa_${i}_base`, "な形容詞", a[0], a[1], a[2], ex[1], ex[2]);
+        if (ex[3]) add(`aa_${i}_na`, "な形容詞", `${a[0]}な`, `${a[1]}な`, a[2] + " (+ kata benda)", `これは ${ex[3]}です。`, `Ini ${ex[4]}.`);
+        add(`aa_${i}_neg`, "な形容詞", `${a[0]}じゃ ありません`, `${a[1]}じゃ ありません`, each(a[2], "Tidak "),
+          ex[1].replace("です。", "じゃ ありません。"), NA_NEG[a[0]]);
+      });
+
+      const PARTICLE_BANK = PARTICLE_RAW.split("\n").map(function (l) {
+        const p = l.split("|");
+        const o = p[2].split(",");
+        return { q: p[0], hint: p[1], options: o, ans: o[0], exp: p[3], id: p[4] };
+      });
+
+      // Kosakata tiap bab (yang tidak ada di bank dilewati)
+      const byWord = {};
+      VOCAB_BANK.forEach(function (v) { const w = v.jp.replace(/\{[^}]+\}/g, ""); if (!byWord[w]) byWord[w] = v; });
+      const CHAPTERS = BAB.map(function (c, i) {
+        const r = READINGS[i];
+        return {
+          id: i + 1,
+          title: c[0],
+          focus: c[1],
+          cards: c[2].split(" ").map((w) => byWord[w]).filter(Boolean),
+          grammarQs: c[3].split("\n").map(function (l) {
+            const p = l.split("|");
+            const o = p[1].split(",");
+            return { q: p[0], hint: "Pola: " + c[1], options: o, ans: o[0], exp: "Arti: " + p[2] };
+          }),
+          reading: r
+        };
+      });
+
+      const ALL_VERBS = VOCAB_BANK.filter((v) => v.pos === "動詞");
+      const ALL_NOUNS = VOCAB_BANK.filter((v) => v.pos === "名詞");
+      const ALL_IADJS = VOCAB_BANK.filter((v) => v.pos === "い形容詞");
+      const ALL_AADJS = VOCAB_BANK.filter((v) => v.pos === "な形容詞");
+
+      function pickDistractors(pool, correctVal, field, count) {
+        const out = [];
+        const start = Math.floor(Math.random() * pool.length);
+        for (let i = 0; i < pool.length && out.length < count; i++) {
+          const item = pool[(start + i) % pool.length];
+          const val = item[field];
+          if (val !== correctVal && out.indexOf(val) === -1) out.push(val);
+        }
+        return out;
+      }
+
+      function shuffleList(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function getChapter(id) {
+        for (let i = 0; i < CHAPTERS.length; i++) {
+          if (CHAPTERS[i].id === id) return CHAPTERS[i];
+        }
+        return CHAPTERS[0];
+      }
+
+      function getPastCards(chapterId) {
+        const res = [];
+        for (let i = 0; i < CHAPTERS.length; i++) {
+          if (CHAPTERS[i].id < chapterId) {
+            const list = CHAPTERS[i].cards;
+            for (let j = 0; j < list.length; j++) res.push(list[j]);
+          }
+        }
+        return res;
+      }
+
+      function makeVocabQ(item, pool, tagLabel) {
+        return {
+          tag: tagLabel,
+          prompt: item.jp,
+          sub: `よみ: ${item.kana}`,
+          questionText: "Pilih arti kosakata berikut:",
+          options: shuffleList([item.meaning].concat(pickDistractors(pool, item.meaning, "meaning", 3))),
+          answer: item.meaning,
+          explain: `${item.jp}（${item.kana}） = ${item.meaning}.`,
+          cardId: item.id,
+          word: item.jp,
+          exJp: item.exJp,
+          exId: item.exId
+        };
+      }
+
+      function fill(q, ans) {
+        return q.replace("（　）", ans).replace(/（[^）]*）/g, "");
+      }
+
+      function makeParticleQ(pItem) {
+        return {
+          tag: "助詞 • Latihan Partikel",
+          prompt: pItem.q,
+          sub: pItem.hint,
+          questionText: "Pilih partikel yang tepat untuk mengisi（　）:",
+          options: shuffleList(pItem.options),
+          answer: pItem.ans,
+          explain: pItem.exp,
+          exJp: fill(pItem.q, pItem.ans),
+          exId: pItem.id,
+          cardId: null
+        };
+      }
+
+      // Membangun 14 soal pilihan ganda per sesi dengan selingan kosakata kaya & latihan partikel intensif
+      function buildSession(chapter, nodeNum) {
+        const cCards = chapter.cards;
+        const mainCard = cCards[(nodeNum - 1) % cCards.length];
+        const subCard = cCards[nodeNum % cCards.length];
+        const pastCards = getPastCards(chapter.id);
+        const srsCard = pastCards.length > 0 ? pastCards[(nodeNum * 3) % pastCards.length] : subCard;
+
+        const vItem1 = ALL_VERBS[(nodeNum * 7 + chapter.id * 11) % ALL_VERBS.length];
+        const vItem2 = ALL_VERBS[(nodeNum * 13 + chapter.id * 5 + 19) % ALL_VERBS.length];
+        const nItem1 = ALL_NOUNS[(nodeNum * 11 + chapter.id * 7) % ALL_NOUNS.length];
+        const nItem2 = ALL_NOUNS[(nodeNum * 17 + chapter.id * 3 + 23) % ALL_NOUNS.length];
+        const iItem1 = ALL_IADJS[(nodeNum * 5 + chapter.id * 7) % ALL_IADJS.length];
+        const aItem1 = ALL_AADJS[(nodeNum * 3 + chapter.id * 5) % ALL_AADJS.length];
+
+        const p1 = PARTICLE_BANK[(nodeNum + chapter.id) % PARTICLE_BANK.length];
+        const p2 = PARTICLE_BANK[(nodeNum * 3 + chapter.id + 4) % PARTICLE_BANK.length];
+        const p3 = PARTICLE_BANK[(nodeNum * 5 + chapter.id + 9) % PARTICLE_BANK.length];
+        const p4 = PARTICLE_BANK[(nodeNum * 7 + chapter.id + 13) % PARTICLE_BANK.length];
+
+        const g1 = chapter.grammarQs[nodeNum % chapter.grammarQs.length];
+        const g2 = chapter.grammarQs[(nodeNum + 2) % chapter.grammarQs.length];
+
+        const introCards = [mainCard, vItem1, nItem1, iItem1, aItem1];
+
+        const mcQuestions = [
+          makeVocabQ(mainCard, VOCAB_BANK.filter((v) => v.pos === mainCard.pos), `${mainCard.pos} • Bab ${chapter.id}`),
+          makeVocabQ(vItem1, ALL_VERBS, "動詞 • Kata Kerja"),
+          makeParticleQ(p1),
+          makeVocabQ(nItem1, ALL_NOUNS, "名詞 • Kata Benda"),
+          makeVocabQ(iItem1, ALL_IADJS, "い形容詞 • Sifat い"),
+          makeParticleQ(p2),
+          makeVocabQ(aItem1, ALL_AADJS, "な形容詞 • Sifat な"),
+          makeVocabQ(vItem2, ALL_VERBS, "動詞 • Kata Kerja"),
+          makeParticleQ(p3),
+          makeVocabQ(nItem2, ALL_NOUNS, "名詞 • Kata Benda"),
+          makeVocabQ(srsCard, VOCAB_BANK.filter((v) => v.pos === srsCard.pos), "復習 SRS • Kosakata"),
+          makeParticleQ(p4),
+          {
+            tag: `文法 • Bab ${chapter.id}`,
+            prompt: g1.q,
+            sub: g1.hint,
+            questionText: "Pilih jawaban tata bahasa yang tepat:",
+            options: shuffleList(g1.options),
+            answer: g1.ans,
+            explain: "Pola bab ini: " + chapter.focus,
+            exJp: fill(g1.q, g1.ans),
+            exId: g1.exp.replace("Arti: ", ""),
+            cardId: null
+          },
+          {
+            tag: `文法 • Bab ${chapter.id}`,
+            prompt: g2.q,
+            sub: g2.hint,
+            questionText: "Pilih jawaban tata bahasa yang tepat:",
+            options: shuffleList(g2.options),
+            answer: g2.ans,
+            explain: "Pola bab ini: " + chapter.focus,
+            exJp: fill(g2.q, g2.ans),
+            exId: g2.exp.replace("Arti: ", ""),
+            cardId: null
+          }
+        ];
+
+        return {
+          chapterId: chapter.id,
+          nodeNum: nodeNum,
+          stage: "intro",
+          introIdx: 0,
+          introCards: introCards,
+          showExample: false,
+          mcIdx: 0,
+          mcQuestions: mcQuestions,
+          selectedOption: null,
+          isCorrect: null,
+          correctCount: 0,
+          results: [],
+          readingQuizIdx: 0,
+          readingSelected: null,
+          readingScore: 0,
+          readingOrder: chapter.reading.quiz.map((q) => shuffleList(q.opts))
+        };
+      }
+
+      function updateSRS(cardId, passed) {
+        if (!cardId) return;
+        const prev = state.srs[cardId] || { reps: 0, interval: 1 };
+        if (passed) {
+          const reps = prev.reps + 1;
+          state.srs[cardId] = { reps: reps, interval: reps === 1 ? 1 : reps === 2 ? 3 : prev.interval * 2 };
+        } else {
+          state.srs[cardId] = { reps: 0, interval: 1 };
+        }
+      }
+
+      function defaultState() {
+        return {
+          xp: 0,
+          streak: 0,
+          chapterId: 1,
+          currentNode: 1,
+          selectedNode: 1,
+          zone: 0,
+          completedNodes: {},
+          srs: {}
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          return Object.assign(defaultState(), JSON.parse(raw) || {});
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function speakJP(text) {
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(stripRuby(toRuby(text)));
+          u.lang = "ja-JP";
+          u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let session = null;
+      let furiganaOn = true;
+      let translationOn = false;
+
+      function syncHeader() {
+        const xpEl = document.getElementById("xpVal");
+        const stEl = document.getElementById("streakVal");
+        if (xpEl) xpEl.textContent = String(state.xp);
+        if (stEl) stEl.textContent = String(state.streak);
+      }
+
+      function render() {
+        try {
+          syncHeader();
+          const root = document.getElementById("appRoot");
+          if (!root) return;
+          if (!session) renderMap(root);
+          else if (session.stage === "intro") renderIntro(root);
+          else if (session.stage === "mc") renderMC(root);
+          else if (session.stage === "mc_result") renderMCResult(root);
+          else if (session.stage === "reading") renderReading(root);
+          else if (session.stage === "reading_quiz") renderReadingQuiz(root);
+          else if (session.stage === "session_done") renderSessionDone(root);
+        } catch (e) {
+          const root = document.getElementById("appRoot");
+          if (root) root.innerHTML = `<div class="card">Terjadi kendala tampilan. Tekan Reset untuk memuat ulang.</div>`;
+        }
+      }
+
+      function renderMap(root) {
+        const ch = getChapter(state.chapterId);
+        const activeNode = Math.min(Math.max(state.selectedNode || state.currentNode || 1, 1), NODES_PER_CHAPTER);
+        const currentZone = typeof state.zone === "number" ? state.zone : Math.floor((activeNode - 1) / 5);
+        const startN = currentZone * 5 + 1;
+        const endN = Math.min(startN + 4, NODES_PER_CHAPTER);
+
+        const previewCard = ch.cards[(activeNode - 1) % ch.cards.length];
+        const pastPool = getPastCards(ch.id);
+        const previewReview = pastPool.length > 0 ? pastPool[(activeNode - 1) % pastPool.length] : ch.cards[activeNode % ch.cards.length];
+        const isTestNode = activeNode % 5 === 0;
+
+        let doneCount = 0;
+        for (let n = 1; n <= NODES_PER_CHAPTER; n++) {
+          if (state.completedNodes[`${ch.id}-${n}`]) doneCount++;
+        }
+
+        let chStripHtml = "";
+        for (let c = 1; c <= CHAPTERS.length; c++) {
+          chStripHtml += `<button class="ch-pill-btn ${c === ch.id ? "active" : ""}" data-ch="${c}">Bab ${c}</button>`;
+        }
+
+        let zoneBtnsHtml = "";
+        for (let z = 0; z < 5; z++) {
+          const zStart = z * 5 + 1;
+          const zEnd = zStart + 4;
+          zoneBtnsHtml += `<button class="zone-btn ${z === currentZone ? "active" : ""}" data-zone="${z}">${zStart}–${zEnd}</button>`;
+        }
+
+        let rowsHtml = "";
+        for (let n = startN; n <= endN; n++) {
+          const isDone = Boolean(state.completedNodes[`${ch.id}-${n}`]);
+          const isCurrent = state.chapterId === ch.id && state.currentNode === n;
+          const isSelected = activeNode === n;
+          const isMilestone = n % 5 === 0;
+          const cls = ["node-btn"];
+          if (isMilestone) cls.push("test-node");
+          if (isDone) cls.push("done");
+          if (isCurrent) cls.push("current");
+          if (isSelected) cls.push("selected");
+
+          rowsHtml += `
+            <div class="node-row">
+              <div class="node-label-side" style="text-align:right;">
+                ${isMilestone ? `<span style="color:var(--amber);">★ Tes ${n}</span>` : `Pos ${n}`}
+              </div>
+              <button class="${cls.join(" ")}" data-node="${n}">
+                <span>${isDone ? "✓" : isMilestone ? "★" : n}</span>
+              </button>
+              <div class="node-label-side">
+                ${isCurrent ? `<div class="avatar-box">🧑‍🎓 Kamu di sini</div>` : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          <div class="chapter-strip" id="quickChapterStrip">${chStripHtml}</div>
+
+          <div class="chapter-banner" id="openChapterModalBtn">
+            <div>
+              <div class="chapter-kicker">Bab ${ch.id} dari ${CHAPTERS.length} • ${NODES_PER_CHAPTER} Pos/Tes • ${VOCAB_BANK.length} 言葉</div>
+              <div class="chapter-title">${ch.title}</div>
+              <div class="chapter-sub">${fmtJp(ch.focus, true)}</div>
+            </div>
+            <div class="chapter-chip">Pilih Bab ▾</div>
+          </div>
+
+          <div class="selected-node-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${isTestNode ? `Tes Pos ${activeNode}` : `Pos ${activeNode}`} / ${NODES_PER_CHAPTER}</strong>
+              <span class="muted">${doneCount}/${NODES_PER_CHAPTER} pos selesai</span>
+            </div>
+            <div class="node-meta-tags">
+              <span class="tag new">${previewCard.pos}: ${fmtJp(previewCard.jp, true)} (${previewCard.meaning})</span>
+              <span class="tag">復習 SRS: ${fmtJp(previewReview.jp, true)}</span>
+              <span class="tag read">14 Soal PG + 助詞 + Reading</span>
+            </div>
+            <button class="btn btn-primary" id="startNodeBtn">
+              ${isTestNode ? `Langsung Tes Pos ${activeNode} (14 Soal PG)` : `Mulai Pos ${activeNode} (14 Soal PG)`}
+            </button>
+          </div>
+
+          <div class="path-container">
+            <div class="path-header">
+              <span>Jalur Pos 1–25 (Bagian ${startN}–${endN})</span>
+              <span>${doneCount}/${NODES_PER_CHAPTER} selesai</span>
+            </div>
+            <div class="zone-tabs">${zoneBtnsHtml}</div>
+            ${rowsHtml}
+          </div>
+        `;
+
+        document.getElementById("openChapterModalBtn").onclick = openChapterModal;
+        document.getElementById("startNodeBtn").onclick = function () {
+          session = buildSession(ch, activeNode);
+          translationOn = false;
+          render();
+        };
+
+        root.querySelectorAll(".ch-pill-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            state.chapterId = Number(btn.dataset.ch);
+            state.currentNode = 1;
+            state.selectedNode = 1;
+            state.zone = 0;
+            saveState();
+            render();
+          };
+        });
+
+        const strip = document.getElementById("quickChapterStrip");
+        const act = strip.querySelector(".active");
+        if (act) strip.scrollLeft = act.offsetLeft - strip.offsetLeft - 120;
+
+        root.querySelectorAll(".zone-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            state.zone = Number(btn.dataset.zone);
+            saveState();
+            render();
+          };
+        });
+
+        root.querySelectorAll(".node-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            const n = Number(btn.dataset.node);
+            state.selectedNode = n;
+            state.zone = Math.floor((n - 1) / 5);
+            saveState();
+            render();
+          };
+        });
+      }
+
+      function renderIntro(root) {
+        const card = session.introCards[session.introIdx];
+        const total = session.introCards.length;
+        const pct = Math.round(((session.introIdx + 1) / total) * 35);
+
+        root.innerHTML = `
+          <div class="stage-top">
+            <button class="btn-ghost" id="exitSessionBtn">✕</button>
+            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+            <span class="muted">Materi ${session.introIdx + 1}/${total}</span>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="tag new">${card.pos} • 言葉</span>
+              <span class="muted">Pengenalan</span>
+            </div>
+            <div class="jp-hero">${fmtJp(card.jp, true)}</div>
+            <div class="kana-sub">${fmtJp(card.kana, true)}</div>
+            <div style="display:flex; justify-content:center;">
+              <button class="btn-ghost" id="playIntroAudioBtn">🔊 Dengarkan Suara</button>
+            </div>
+            <div class="meaning-box">${card.meaning}</div>
+            <button class="btn btn-secondary" id="toggleExampleBtn">
+              ${session.showExample ? "Sembunyikan Contoh Kalimat ▲" : "Lihat Contoh Kalimat ▼"}
+            </button>
+            ${session.showExample ? `
+              <div class="example-box">
+                <div style="font-weight:700; margin-bottom:4px; font-size:16px;">${fmtJp(card.exJp, true)}</div>
+                <div class="muted">${card.exId}</div>
+              </div>
+            ` : ""}
+          </div>
+
+          <button class="btn btn-primary" id="nextIntroBtn">
+            ${session.introIdx < total - 1 ? "Kartu Berikutnya →" : `Lanjut ke ${session.mcQuestions.length} Soal Pilihan Ganda →`}
+          </button>
+        `;
+
+        document.getElementById("exitSessionBtn").onclick = function () { session = null; render(); };
+        document.getElementById("playIntroAudioBtn").onclick = function () { speakJP(card.jp); };
+        document.getElementById("toggleExampleBtn").onclick = function () {
+          session.showExample = !session.showExample;
+          render();
+        };
+        document.getElementById("nextIntroBtn").onclick = function () {
+          session.showExample = false;
+          if (session.introIdx < total - 1) session.introIdx++;
+          else {
+            session.stage = "mc";
+            session.mcIdx = 0;
+            session.selectedOption = null;
+            session.isCorrect = null;
+          }
+          render();
+        };
+      }
+
+      const PRAISE = ["すごい！", "いいね！", "正解！", "その調子！"];
+
+      // panel bawah: dipakai untuk soal pilihan ganda dan kuis bacaan
+      function sheetHtml(o) {
+        const pop = session.justAnswered ? "pop" : "";
+        session.justAnswered = false;
+        return `
+          <div class="sheet ${o.ok ? "" : "bad"} ${pop}" role="status">
+            <div class="sheet-body">
+              <div class="sheet-head">
+                <div class="sheet-icon">${o.ok ? "✓" : "✕"}</div>
+                <div class="sheet-title">${o.ok ? PRAISE[o.n % PRAISE.length] : "Belum tepat"}</div>
+                ${o.ok ? `<span class="xp-chip">+${o.xp} XP</span>` : ""}
+                ${o.word ? "" : `<button class="say" id="sheetSayBtn" aria-label="Dengarkan">🔊</button>`}
+              </div>
+              ${o.word ? `<div class="sheet-word"><span>${fmtJp(o.word, true)}</span><button class="say" id="sheetSayBtn" aria-label="Dengarkan">🔊</button></div>` : `<div style="height:12px"></div>`}
+              <div class="sheet-row"><label>Jawaban</label><div class="sheet-ans">${fmtJp(o.answer, true)}</div></div>
+              <div class="sheet-row"><label>Contoh</label><div class="sheet-ex">${fmtJp(o.exJp, true)}<p>${o.exId}</p></div></div>
+              ${o.note ? `<div class="sheet-row"><label>Catatan</label><div class="muted" style="padding-top:5px;">${fmtJp(o.note, true)}</div></div>` : ""}
+            </div>
+            <div class="sheet-foot"><button class="btn btn-primary" id="${o.btnId}">${o.btnText}</button></div>
+          </div>`;
+      }
+
+      function renderMC(root) {
+        const q = session.mcQuestions[session.mcIdx];
+        const total = session.mcQuestions.length;
+        const pct = 35 + Math.round(((session.mcIdx + 1) / total) * 35);
+
+        let optsHtml = "";
+        for (let i = 0; i < q.options.length; i++) {
+          const opt = q.options[i];
+          let cls = "mc-btn";
+          if (session.selectedOption !== null) {
+            if (opt === q.answer) cls += " correct";
+            else if (opt === session.selectedOption) cls += " wrong";
+          }
+          optsHtml += `<button class="${cls}" data-opt="${escapeAttr(opt)}" ${session.selectedOption !== null ? "disabled" : ""}><span class="mc-key">${"ABCD"[i]}</span><span>${fmtJp(opt, true)}</span></button>`;
+        }
+
+        const answered = session.selectedOption !== null;
+        let dots = "";
+        for (let i = 0; i < total; i++) {
+          const r = session.results[i];
+          const cls = r === true ? "ok" : r === false ? "no" : i === session.mcIdx ? "now" : "";
+          dots += `<div class="dot ${cls}">${r === true ? "✓" : r === false ? "✕" : ""}</div>`;
+        }
+        const isVocab = q.cardId !== null;
+
+        root.innerHTML = `
+          <div class="stage-top">
+            <button class="btn-ghost" id="exitSessionBtn">✕</button>
+            <div class="dots" aria-label="Soal ${session.mcIdx + 1} dari ${total}">${dots}</div>
+            <span class="xp-now">${state.xp} XP</span>
+          </div>
+          <div class="row-between">
+            <span class="tag new">${q.tag}</span>
+            <span class="muted">Soal ${session.mcIdx + 1}/${total}</span>
+          </div>
+          <div class="card q-card">
+            <span class="tag new">${isVocab ? "Pilih arti yang benar" : "Isi bagian （　）"}</span>
+            <div class="${isVocab ? "jp-hero" : "jp-question"}">${fmtJp(q.prompt, true)}</div>
+            ${isVocab || answered ? "" : `<div class="muted">${fmtJp(q.sub, true)}</div>`}
+            <button class="btn-ghost" id="playQAudioBtn">🔊 Dengarkan</button>
+          </div>
+
+          <div class="mc-grid ${answered ? "has-sheet" : ""}">${optsHtml}</div>
+
+          ${answered ? sheetHtml({
+            ok: session.isCorrect, xp: 15, n: session.mcIdx,
+            word: isVocab ? q.word : "", answer: q.answer, exJp: q.exJp, exId: q.exId,
+            note: isVocab ? "" : q.explain,
+            btnId: "nextMcBtn", btnText: session.mcIdx < total - 1 ? "Lanjut" : "Lihat Hasil"
+          }) : ""}
+        `;
+
+        if (answered) document.getElementById("sheetSayBtn").onclick = function () { speakJP(isVocab ? q.word + "。" + q.exJp : q.exJp); };
+        document.getElementById("exitSessionBtn").onclick = function () { session = null; render(); };
+        document.getElementById("playQAudioBtn").onclick = function () { speakJP(q.prompt); };
+        root.querySelectorAll(".mc-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            if (session.selectedOption !== null) return;
+            const chosen = btn.dataset.opt;
+            const ok = chosen === q.answer;
+            session.selectedOption = chosen;
+            session.isCorrect = ok;
+            session.results[session.mcIdx] = ok;
+            session.justAnswered = true;
+            if (ok) {
+              session.correctCount++;
+              state.xp += 15;
+              SoundFX.correct();
+            } else {
+              SoundFX.wrong();
+            }
+            updateSRS(q.cardId, ok);
+            saveState();
+            render();
+          };
+        });
+
+        const nextBtn = document.getElementById("nextMcBtn");
+        if (nextBtn) {
+          nextBtn.onclick = function () {
+            if (session.mcIdx < total - 1) {
+              session.mcIdx++;
+              session.selectedOption = null;
+              session.isCorrect = null;
+              window.scrollTo(0, 0);
+            } else {
+              session.stage = "mc_result";
+              window.scrollTo(0, 0);
+            }
+            render();
+          };
+        }
+      }
+
+      function renderMCResult(root) {
+        const total = session.mcQuestions.length;
+        const pctScore = Math.round((session.correctCount / total) * 100);
+        root.innerHTML = `
+          <div class="card" style="text-align:center;">
+            <div class="chapter-kicker">Hasil Pilihan Ganda (${total} Soal)</div>
+            <div class="score-ring">
+              <strong style="font-size:26px;">${pctScore}%</strong>
+              <span class="muted">${session.correctCount}/${total} benar</span>
+            </div>
+            <p class="muted">Progres SRS tersimpan. Lanjut ke <strong>Daily Reading</strong> dan kuis bacaan.</p>
+            <button class="btn btn-primary" id="goReadingBtn">Lanjut ke Daily Reading →</button>
+          </div>
+        `;
+        document.getElementById("goReadingBtn").onclick = function () {
+          session.stage = "reading";
+          translationOn = false;
+          render();
+        };
+      }
+
+      function passageHtml(r, hit) {
+        return r.s.map(function (s, i) {
+          return `<div class="sentence ${i === hit ? "hit" : ""}">${fmtJp(s[0], furiganaOn)}${translationOn ? `<div class="sentence-id">${s[1]}</div>` : ""}</div>`;
+        }).join("");
+      }
+
+      function passageCard(r, hit) {
+        return `
+          <div class="card">
+            <div class="row-between">
+              <span class="tag read">Bacaan</span>
+              <div class="row-actions">
+                <button class="btn-ghost" id="toggleFuriganaBtn">Furigana ${furiganaOn ? "✓" : "✕"}</button>
+                <button class="btn-ghost" id="toggleTransBtn">Arti ${translationOn ? "✓" : "✕"}</button>
+                <button class="btn-ghost" id="playReadingBtn" aria-label="Dengarkan">🔊</button>
+              </div>
+            </div>
+            <h2 style="font-size:19px; line-height:2;">${fmtJp(r.title, furiganaOn)}</h2>
+            <div class="reading-passage">${passageHtml(r, hit)}</div>
+          </div>`;
+      }
+
+      function bindPassage(r) {
+        document.getElementById("toggleFuriganaBtn").onclick = function () { furiganaOn = !furiganaOn; render(); };
+        document.getElementById("toggleTransBtn").onclick = function () { translationOn = !translationOn; render(); };
+        document.getElementById("playReadingBtn").onclick = function () { speakJP(r.s.map((s) => s[0]).join("")); };
+      }
+
+      function renderReading(root) {
+        const r = getChapter(session.chapterId).reading;
+        root.innerHTML = `
+          <div class="stage-top">
+            <button class="btn-ghost" id="backToResultBtn">←</button>
+            <div class="progress-track"><div class="progress-fill" style="width:85%"></div></div>
+          </div>
+          ${passageCard(r, -1)}
+          <button class="btn btn-primary" id="startReadingQuizBtn">Mulai Kuis Bacaan →</button>
+        `;
+        bindPassage(r);
+        document.getElementById("backToResultBtn").onclick = function () { session.stage = "mc_result"; render(); };
+        document.getElementById("startReadingQuizBtn").onclick = function () {
+          session.stage = "reading_quiz";
+          session.readingQuizIdx = 0;
+          session.readingSelected = null;
+          session.readingScore = 0;
+          translationOn = false;
+          render();
+          window.scrollTo(0, 0);
+        };
+      }
+
+      function renderReadingQuiz(root) {
+        const r = getChapter(session.chapterId).reading;
+        const item = r.quiz[session.readingQuizIdx];
+        const opts = session.readingOrder[session.readingQuizIdx];
+        const total = r.quiz.length;
+        const picked = session.readingSelected;
+        const answered = picked !== null;
+        const ans = item.opts[0][0];
+
+        const optsHtml = opts.map(function (o, i) {
+          let cls = "mc-btn";
+          if (answered && o[0] === ans) cls += " correct";
+          else if (answered && o[0] === picked) cls += " wrong";
+          return `<button class="${cls}" data-i="${i}" ${answered ? "disabled" : ""}><span class="mc-key">${"ABCD"[i]}</span><span>${fmtJp(o[0], furiganaOn)}${answered ? `<span class="opt-id">${o[1]}</span>` : ""}</span></button>`;
+        }).join("");
+
+        root.innerHTML = `
+          <div class="stage-top">
+            <button class="btn-ghost" id="exitSessionBtn">✕</button>
+            <div class="progress-track"><div class="progress-fill" style="width:95%"></div></div>
+            <span class="muted">Soal ${session.readingQuizIdx + 1}/${total}</span>
+          </div>
+          <div class="card">
+            <div class="jp-question">${fmtJp(item.q, furiganaOn)}</div>
+            ${answered ? `<div class="muted" style="text-align:center;">${item.qid}</div>` : ""}
+          </div>
+          <div class="mc-grid">${optsHtml}</div>
+          <div class="${answered ? "has-sheet" : ""}">${passageCard(r, answered ? item.ref : -1)}</div>
+          ${answered ? sheetHtml({
+            ok: picked === ans, xp: 20, n: session.readingQuizIdx,
+            word: "", answer: ans, exJp: r.s[item.ref][0], exId: r.s[item.ref][1],
+            btnId: "nextRQuizBtn", btnText: session.readingQuizIdx < total - 1 ? "Lanjut" : "Selesaikan Pos Ini ✓"
+          }) : ""}
+        `;
+        if (answered) document.getElementById("sheetSayBtn").onclick = function () { speakJP(r.s[item.ref][0]); };
+        bindPassage(r);
+        document.getElementById("exitSessionBtn").onclick = function () { session = null; render(); };
+
+        root.querySelectorAll(".mc-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            if (session.readingSelected !== null) return;
+            const chosen = opts[Number(btn.dataset.i)][0];
+            session.readingSelected = chosen;
+            session.justAnswered = true;
+            if (chosen === ans) {
+              session.readingScore++;
+              state.xp += 20;
+              SoundFX.correct();
+            } else {
+              SoundFX.wrong();
+            }
+            saveState();
+            render();
+          };
+        });
+
+        const nextBtn = document.getElementById("nextRQuizBtn");
+        if (nextBtn) {
+          nextBtn.onclick = function () {
+            if (session.readingQuizIdx < total - 1) {
+              session.readingQuizIdx++;
+              session.readingSelected = null;
+              window.scrollTo(0, 0);
+            } else {
+              const key = `${session.chapterId}-${session.nodeNum}`;
+              const firstTime = !state.completedNodes[key];
+              state.completedNodes[key] = true;
+              if (firstTime) state.streak++;
+              if (session.chapterId === state.chapterId && session.nodeNum === state.currentNode) {
+                if (session.nodeNum < NODES_PER_CHAPTER) {
+                  state.currentNode = session.nodeNum + 1;
+                  state.selectedNode = session.nodeNum + 1;
+                  state.zone = Math.floor((state.currentNode - 1) / 5);
+                } else {
+                  const nextId = session.chapterId < CHAPTERS.length ? session.chapterId + 1 : 1;
+                  state.chapterId = nextId;
+                  state.currentNode = 1;
+                  state.selectedNode = 1;
+                  state.zone = 0;
+                }
+              }
+              SoundFX.complete();
+              saveState();
+              session.stage = "session_done";
+            }
+            render();
+          };
+        }
+      }
+
+      function renderSessionDone(root) {
+        root.innerHTML = `
+          <div class="card" style="text-align:center;">
+            <div style="font-size:42px;">🎉</div>
+            <h2>Pos ${session.nodeNum} Selesai!</h2>
+            <p class="muted">Kamu telah menyelesaikan pengenalan kosakata, ${session.mcQuestions.length} soal pilihan ganda (kosakata, partikel, &amp; tata bahasa), serta Daily Reading &amp; kuis bacaan.</p>
+            <div class="pill xp" style="justify-content:center; font-size:15px;">Total XP Sekarang: ${state.xp} XP</div>
+            <button class="btn btn-primary" id="backMapBtn">Kembali ke Peta Bab</button>
+          </div>
+        `;
+        document.getElementById("backMapBtn").onclick = function () {
+          session = null;
+          render();
+        };
+      }
+
+      function openChapterModal() {
+        const list = document.getElementById("chapterListContainer");
+        let html = "";
+        for (let i = 0; i < CHAPTERS.length; i++) {
+          const c = CHAPTERS[i];
+          let done = 0;
+          for (let n = 1; n <= NODES_PER_CHAPTER; n++) {
+            if (state.completedNodes[`${c.id}-${n}`]) done++;
+          }
+          html += `
+            <button class="chapter-item" data-cid="${c.id}">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div class="chapter-num">${c.id}</div>
+                <div>
+                  <div style="font-weight:700;">${c.title}</div>
+                  <div class="muted" style="line-height:1.8;">${fmtJp(c.focus, true)}</div>
+                </div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="font-weight:800; color:var(--green-bright); font-size:13px;">${NODES_PER_CHAPTER} Pos</div>
+                <div class="muted" style="font-size:11px;">${done}/${NODES_PER_CHAPTER} selesai</div>
+              </div>
+            </button>
+          `;
+        }
+        list.innerHTML = html;
+
+        list.querySelectorAll(".chapter-item").forEach(function (el) {
+          el.onclick = function () {
+            state.chapterId = Number(el.dataset.cid);
+            state.currentNode = 1;
+            state.selectedNode = 1;
+            state.zone = 0;
+            saveState();
+            document.getElementById("chapterModal").classList.remove("open");
+            session = null;
+            render();
+          };
+        });
+
+        document.getElementById("chapterModal").classList.add("open");
+      }
+
+      function escapeAttr(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      document.getElementById("closeModalBtn").onclick = function () {
+        document.getElementById("chapterModal").classList.remove("open");
+      };
+      document.getElementById("soundBtn").onclick = function () {
+        SoundFX.on = !SoundFX.on;
+        this.textContent = SoundFX.on ? "🔔" : "🔕";
+        if (SoundFX.on) SoundFX.correct();
+      };
+      document.getElementById("resetBtn").onclick = function () {
+        state = defaultState();
+        session = null;
+        saveState();
+        render();
+      };
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", render);
+      } else {
+        render();
+      }
+    })();
+  </script>
+</body>
+</html>
